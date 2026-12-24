@@ -22,7 +22,7 @@ fi
 if [ ! -f "$SRC/.oc-patched" ]; then
   echo "==> applying Android patches to Rust source"
   sed 's|@TERMUX_PKG_API_LEVEL@|33|g' "$ROOT/patches/rust/0001-set-TERMUX_PKG_API_LEVEL.diff" | (cd "$SRC" && patch -p1 --forward --batch)
-  for p in 0002-no-signal_handler.patch 0003-link-with-libc++_shared.patch 0005-define-fn-backtrace-getauxval.patch 0007-use-emulated-tls-on-android.patch 0008-cross-compile-error_index_generator.patch 0009-always-export-emutls.patch 0011-allow-unused-crate-deps.patch 0012-target-llvm-config.patch 0013-rust-sysroot-env.patch 0014-cargo-host-runner.patch 0015-openssl-src-android-stdio.patch force-allow-edit-vendor.diff; do
+  for p in 0002-no-signal_handler.patch 0003-link-with-libc++_shared.patch 0005-define-fn-backtrace-getauxval.patch 0007-use-emulated-tls-on-android.patch 0008-cross-compile-error_index_generator.patch 0009-always-export-emutls.patch 0011-allow-unused-crate-deps.patch 0012-target-llvm-config.patch 0013-rust-sysroot-env.patch 0014-cargo-host-runner.patch 0015-openssl-src-android-stdio.patch 0016-bootstrap-tool-llvm-libdir.patch force-allow-edit-vendor.diff; do
     (cd "$SRC" && patch -p1 --forward --batch < "$ROOT/patches/rust/$p")
   done
   sed "s|@TERMUX_PREFIX@|/data/user/0/ai.opencode.mobilecode.local/files/local-opencode/tmp|g" "$ROOT/patches/rust/0004-set-TMPDIR.patch" | (cd "$SRC" && patch -p1 --forward --batch)
@@ -120,6 +120,7 @@ TOML
 
 export PATH="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH"
 export OC_TARGET_LLVM_CONFIG="$LLVM_PREFIX/bin/llvm-config-target"
+export OC_TARGET_LLVM_LIBDIR="$LLVM_PREFIX/lib"
 echo "==> building Rust (stage 2, host=target=aarch64-linux-android)"
 cd "$SRC"
 ./x.py install --stage 2 -j "$JOBS" > "$WORK/rust-build.log" 2>&1 || { tail -80 "$WORK/rust-build.log"; exit 1; }

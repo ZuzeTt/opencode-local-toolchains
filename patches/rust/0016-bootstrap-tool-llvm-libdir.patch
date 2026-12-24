@@ -1,0 +1,15 @@
+--- a/src/bootstrap/src/core/builder/cargo.rs
++++ b/src/bootstrap/src/core/builder/cargo.rs
+@@ -1238,7 +1238,11 @@
+         if (mode == Mode::ToolRustcPrivate || mode == Mode::Codegen)
+             && self.is_llvm_enabled_for(target)
+         {
+-            let llvm_libdir = if self.config.is_host_target(target) {
++            let llvm_libdir = if let Ok(dir) = env::var("OC_TARGET_LLVM_LIBDIR") {
++                // OpenCode Local: host == target is an Android cross build; tools must search the
++                // self-built target LLVM libraries, not the x86_64 build machine's llvm-config.
++                dir
++            } else if self.config.is_host_target(target) {
+                 command(self.host_llvm_config())
+                     .cached()
+                     .arg("--libdir")

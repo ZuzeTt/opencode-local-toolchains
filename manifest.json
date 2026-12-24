@@ -316,6 +316,92 @@
           ]
         }
       ]
+    },
+    {
+      "id": "rust-tools",
+      "title": "Rust tools 1.100.1 (rustfmt, clippy, rustdoc, rust-analyzer)",
+      "description": "rustfmt, clippy, rustdoc and rust-analyzer; requires Rust.",
+      "version": "1.100.1-1",
+      "size": 25022988,
+      "sha256": "710a3696089d3f8fd196268ff5b6aa6ba758ce2c15dbfe3b4194d47848aebdb1",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/rust-tools-1.100.1-arm64.zip",
+      "license": "MIT OR Apache-2.0",
+      "requires": [
+        "rust"
+      ],
+      "commands": [
+        {
+          "name": "rustfmt",
+          "binary": "bin/rustfmt",
+          "type": "dynamic",
+          "preloads": [
+            "../rust/lib/librustc_driver-07bf6a22b5260a09.so"
+          ],
+          "env": {
+            "OC_RUST_SYSROOT": "@ROOT@/packs/rust"
+          }
+        },
+        {
+          "name": "cargo-fmt",
+          "binary": "bin/cargo-fmt",
+          "type": "dynamic"
+        },
+        {
+          "name": "cargo-clippy",
+          "binary": "bin/cargo-clippy",
+          "type": "dynamic",
+          "preloads": [
+            "../rust/lib/librustc_driver-07bf6a22b5260a09.so"
+          ],
+          "env": {
+            "OC_RUST_SYSROOT": "@ROOT@/packs/rust"
+          }
+        },
+        {
+          "name": "clippy-driver",
+          "binary": "bin/clippy-driver",
+          "type": "dynamic",
+          "preloads": [
+            "../rust/lib/librustc_driver-07bf6a22b5260a09.so"
+          ],
+          "env": {
+            "OC_RUST_SYSROOT": "@ROOT@/packs/rust"
+          }
+        },
+        {
+          "name": "rustdoc",
+          "binary": "bin/rustdoc",
+          "type": "dynamic",
+          "preloads": [
+            "../rust/lib/librustc_driver-07bf6a22b5260a09.so"
+          ],
+          "env": {
+            "OC_RUST_SYSROOT": "@ROOT@/packs/rust"
+          }
+        },
+        {
+          "name": "rust-analyzer",
+          "binary": "bin/rust-analyzer",
+          "type": "dynamic",
+          "preloads": [
+            "../rust/lib/librustc_driver-07bf6a22b5260a09.so"
+          ],
+          "env": {
+            "OC_RUST_SYSROOT": "@ROOT@/packs/rust"
+          }
+        },
+        {
+          "name": "rust-analyzer-proc-macro-srv",
+          "binary": "bin/rust-analyzer-proc-macro-srv",
+          "type": "dynamic",
+          "preloads": [
+            "../rust/lib/librustc_driver-07bf6a22b5260a09.so"
+          ],
+          "env": {
+            "OC_RUST_SYSROOT": "@ROOT@/packs/rust"
+          }
+        }
+      ]
     }
   ]
 }
