@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Self-builds LLVM/Clang/LLD 23.1.8 for Android arm64 (bionic) with the NDK r28c.
+# Self-builds LLVM/Clang/LLD 23.1.8 for Android arm64 (bionic) with the NDK r28c and ThinLTO.
 # Outputs build-llvm/bin/{clang,lld,llvm-*}, libLLVM, and clang resource headers.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -14,6 +14,7 @@ cmake -G Ninja -S "$SRC/llvm" -B "$WORK/build-llvm" \
   -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
   -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-33 \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$WORK/prefix/llvm" \
+  -DLLVM_ENABLE_LTO=Thin -DLLVM_USE_LINKER=lld \
   -DLLVM_ENABLE_PROJECTS="clang;lld" -DLLVM_TARGETS_TO_BUILD="AArch64" \
   -DLLVM_DEFAULT_TARGET_TRIPLE=aarch64-linux-android33 \
   -DLLVM_TABLEGEN=/usr/lib/llvm/23/bin/llvm-tblgen \

@@ -4,10 +4,10 @@
     {
       "id": "clang",
       "title": "Clang/LLVM 23.1.8 + LLD",
-      "description": "Self-built C/C++ compiler and linker for Android arm64. Provides clang, clang++, cc, c++, gcc, g++, ld.lld and LLVM binutils; builds Android API 33+ arm64 binaries. Built from LLVM 23.1.8 source with NDK r28c.",
-      "version": "23.1.8-1",
-      "size": 64142328,
-      "sha256": "14573f143da0c49e60c695141413358ec37484994c3f534cba9cb990f460adf0",
+      "description": "C/C++ compiler and linker for Android arm64 (clang, g++, LLD, binutils).",
+      "version": "23.1.8-2",
+      "size": 63198211,
+      "sha256": "5663439159b6354c9325ad915bf5cc4695fd8486947c066f1632d505edf4c99f",
       "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/clang-23.1.8-arm64.zip",
       "license": "Apache-2.0 WITH LLVM-exception",
       "commands": [
@@ -264,10 +264,10 @@
     {
       "id": "rust",
       "title": "Rust 1.100.1 (rustc + cargo)",
-      "description": "Self-built Rust compiler, Cargo and standard library for Android arm64. Built from Rust 1.100.1 source with Termux Android patches, host = target aarch64-linux-android, linked against the self-built LLVM 23 from the Clang pack. Requires the Clang/LLVM pack installed.",
-      "version": "1.100.1-2",
-      "size": 84251635,
-      "sha256": "52a21f31eac9100fc736e62928fcf3812c91131e2249fefe846c6bc2962de114",
+      "description": "Rust compiler, Cargo and std for Android arm64; installs Clang automatically if needed.",
+      "version": "1.100.1-3",
+      "size": 86489560,
+      "sha256": "f584f810e50e983743ebfc95d49522b4d5902bd2991b58d5e0946cbc4a34ab5e",
       "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/rust-1.100.1-arm64.zip",
       "license": "MIT OR Apache-2.0",
       "requires": [
@@ -281,7 +281,7 @@
           "preloads": [
             "../clang/lib/libc++_shared.so",
             "../clang/lib/libLLVM.so",
-            "lib/librustc_driver-42dc87d4dc91f8ad.so"
+            "lib/librustc_driver-07bf6a22b5260a09.so"
           ],
           "args": [
             "--sysroot=@PACK@"

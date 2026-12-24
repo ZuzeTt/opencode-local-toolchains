@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Self-builds the Rust 1.100.1 compiler + cargo + std for Android arm64 (host = target =
-# aarch64-linux-android) using the host x86_64 Rust as stage0, external self-built LLVM 23 from
-# build-llvm, and NDK r28c clang/lld for linking. Termux's Android build patches are applied.
+# aarch64-linux-android) using the host x86_64 Rust as stage0, external self-built ThinLTO LLVM 23
+# from build-llvm, ThinLTO for Rust, and NDK r28c clang/lld for linking. Termux's Android patches
+# are applied.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK="${TOOLCHAIN_WORK:-$ROOT/.work}"
@@ -96,6 +97,7 @@ docdir = "share/doc/rust"
 optimize = true
 debug = false
 codegen-units = 0
+lto = "thin"
 jemalloc = false
 channel = "stable"
 deny-warnings = false
