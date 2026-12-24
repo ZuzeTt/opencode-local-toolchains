@@ -265,7 +265,7 @@
       "id": "rust",
       "title": "Rust 1.100.1 (rustc + cargo)",
       "description": "Self-built Rust compiler, Cargo and standard library for Android arm64. Built from Rust 1.100.1 source with Termux Android patches, host = target aarch64-linux-android, linked against the self-built LLVM 23 from the Clang pack. Requires the Clang/LLVM pack installed.",
-      "version": "1.100.1-1",
+      "version": "1.100.1-2",
       "size": 84251635,
       "sha256": "52a21f31eac9100fc736e62928fcf3812c91131e2249fefe846c6bc2962de114",
       "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/rust-1.100.1-arm64.zip",
