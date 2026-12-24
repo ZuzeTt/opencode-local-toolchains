@@ -3,13 +3,10 @@
 # and unified environment. Invoked through libtool_loader from the clang pack manifest.
 set -u
 PACK="@PACK@"
-BIN="@BIN@"
 ROOT="${OC_TOOLCHAINS_DIR:-$PACK/../..}"
 FILES="$(cd "$ROOT/.." 2>/dev/null && pwd || true)"
-if [ "$BIN" = "@BIN@" ] || [ -z "$BIN" ]; then
-  BIN="$FILES/local-opencode/bin"
-fi
 LOCAL_BASE="$FILES/local-opencode"
+BIN="$LOCAL_BASE/bin"
 export TMPDIR="${TMPDIR:-$LOCAL_BASE/tmp}"
 export HOME="${HOME:-$LOCAL_BASE/home}"
 export LANG="${LANG:-C.UTF-8}"
