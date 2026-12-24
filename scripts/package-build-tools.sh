@@ -20,6 +20,10 @@ cp -L "$WORK/build-cmake-android/bin/cmake" "$PACK/bin/cmake"
 cp -L "$WORK/src/ninja-1.13.2/ninja" "$PACK/bin/ninja"
 cp -L "$WORK/prefix/m4/bin/m4" "$PACK/bin/m4"
 for b in cmake ninja m4; do "$STRIP" --strip-unneeded "$PACK/bin/$b" 2>/dev/null || true; chmod 755 "$PACK/bin/$b"; done
+# Ninja links against libc++_shared.so; bundle it so the pack is self-contained.
+mkdir -p "$PACK/lib"
+cp -L "$NDK/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so" "$PACK/lib/libc++_shared.so"
+chmod 755 "$PACK/lib/libc++_shared.so"
 
 # --- CMake Modules ---
 cp -a "$WORK/src/cmake-4.5.2/Modules" "$PACK/share/cmake-4.5/Modules"
@@ -35,6 +39,9 @@ cp -L "$WORK/src/meson-1.13.0/COPYING" "$PACK/notices/Meson-COPYING" 2>/dev/null
 cp -a "$PREFIX/perl/bin" "$PACK/perl/bin"
 mkdir -p "$PACK/perl/lib/perl5"
 cp -a "$PREFIX/perl/lib/perl5/5.44.0" "$PACK/perl/lib/perl5/5.44.0"
+# bionic resolves DT_NEEDED libperl.so by SONAME; add it (the build left none).
+chmod u+w "$PACK/perl/lib/perl5/5.44.0/aarch64-android/CORE/libperl.so"
+patchelf --set-soname libperl.so "$PACK/perl/lib/perl5/5.44.0/aarch64-android/CORE/libperl.so"
 # Trim documentation, POD and CORE headers not needed to run scripts.
 rm -rf "$PACK/perl/lib/perl5/5.44.0/pod" "$PACK/perl/lib/perl5/5.44.0/unicore/TestNorm.pl"
 find "$PACK/perl/lib/perl5" -name '*.pod' -delete
@@ -90,6 +97,25 @@ for dirpath, dirnames, filenames in os.walk(pack):
             changed += 1
 print("relocated text files:", changed)
 PY
+
+# The autotools scripts were configured on the host and hardcode /usr/bin/sed, /usr/bin/m4 and
+# /usr/bin/perl. Point them at PATH-resolved device commands instead.
+python3 - "$PACK" <<'PYFIX'
+import os, sys
+pack = sys.argv[1]
+subs = [(b"/usr/bin/sed", b"sed"), (b"/usr/bin/m4", b"m4"), (b"/usr/bin/perl", b"perl")]
+for dirpath, _, names in os.walk(os.path.join(pack, "autotools")):
+    for n in names:
+        path = os.path.join(dirpath, n)
+        raw = open(path, "rb").read()
+        if raw[:4] == b"\x7fELF" or b"\x00" in raw[:1024]:
+            continue
+        new = raw
+        for a, b in subs:
+            new = new.replace(a, b)
+        if new != raw:
+            open(path, "wb").write(new)
+PYFIX
 
 # Sanity: no build-host paths left in text files
 if grep -rIl "$WORK" "$PACK" 2>/dev/null | grep -v -E '\.so$|/bin/(cmake|ninja|m4)$'; then
