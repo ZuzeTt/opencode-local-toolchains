@@ -205,12 +205,12 @@ Commands (6): `go` 1.27.5 (wrapper), `gofmt`, `gh` 2.108.0, `shfmt` 3.15.0, `dlv
   - `origin` -> `anomalyco/opencode-mobile.git` (upstream)
   - Latest app commit on `fork/main`: `265dcc9442615279a45291a25cfef1abd0883b19` (release .22 docs),
     previous `7e4bf04` (HTTP cache fix), `7260a27` (MCP toolchain tools), `97d6bf1` (release .21).
-- App release `.23` **published and installed** (commit `c20e18f`): includes script loader
-  (`type=script`/`interpreter=`), placeholder relocation in ToolchainManager, optional crash
-  backtrace (`OC_DEBUG_CRASH`). APK `OpenCode-Local-0.9.11-local.23-arm64.apk` 113,654,850 bytes,
-  SHA-256 `5e4aec1b0c6013b4da83fd85dad976b53eab8fe545bdd4cc949a151560c122df`,
-  <https://github.com/ZuzeTt/opencode-local/releases/tag/v0.9.11-local.23>. Installed in place
-  over `.22` (`firstInstallTime` 2026-12-23 21:32:13 preserved).
+- App release `.24` **published and installed** (commit `4494741`): adds Go PIE loader support
+  (`run_go` in libtool_loader) + go-tools 1.2. APK `OpenCode-Local-0.9.11-local.24-arm64.apk`
+  113,658,946 bytes, SHA-256 `30aade74d37a09df4de45f7f9336b2a3724a60b734307babc743d8b5a9a1ee76`,
+  <https://github.com/ZuzeTt/opencode-local/releases/tag/v0.9.11-local.24>. Installed in place
+  over `.23` (`firstInstallTime` 2026-12-23 21:32:13 preserved). Previous `.23` (commit `c20e18f`)
+  added script loader/relocation, APK 113,654,850 bytes SHA `5e4aec1b…60c122df`.
 - App release `.22` (**published and verified**):
   - APK: `OpenCode-Local-0.9.11-local.22-arm64.apk`, 113,642,562 bytes, SHA-256
     `c70385bf9aa2cdf11594f9431b6236f09b985788a57a061f6f9ea07ef3db3d83`.
@@ -226,8 +226,8 @@ Commands (6): `go` 1.27.5 (wrapper), `gofmt`, `gh` 2.108.0, `shfmt` 3.15.0, `dlv
   `ZuzeTt/opencode-local-toolchains`; latest commit `8477ce6` (manifest rust-tools 1.100.1-3).
   Manifest packs currently: `clang` 23.1.8-2, `rust` 1.100.1-3, `rust-tools` 1.100.1-3.
 - Phone: Realme GT Neo 6 (Android 17), adb serial via mDNS
-  `adb-1d108f01-1cxUjJ._adb-tls-connect._tcp`; release app `ai.opencode.mobilecode.local` is `.23`
-  (verified); debug app uninstalled; all adb forwards (13750-13766) removed; `stayon` false.
+  `adb-1d108f01-1cxUjJ._adb-tls-connect._tcp`; release app `ai.opencode.mobilecode.local` is `.24`
+  (verified); debug app uninstalled; all adb forwards (13750-13769) removed; `stayon` false.
   Debug package install path `/data/user/0/ai.opencode.mobilecode.local.debug/files/...`; debug MCP
   port 4098 (token in shared_prefs/local_android_mcp.xml), OpenCode server password in
   shared_prefs/local_opencode_server.xml. `/tmp/opencode/ocsh.py` helper expects port/password
