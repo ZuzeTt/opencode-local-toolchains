@@ -877,10 +877,10 @@
       "id": "doc-tools",
       "title": "Document tools (qpdf 12.4.4, poppler-utils 26.12.0, pandoc 3.15)",
       "description": "qpdf, poppler-utils pdf* tools, and pandoc 3.15 static aarch64.",
-      "version": "1.1",
-      "size": 58532503,
-      "sha256": "bb7154fa1a80a2e904881908cd2e4b99efc2ef78aefeaad07f73e7a7e6c5d083",
-      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/doc-tools-1.1-arm64.zip",
+      "version": "1.2",
+      "size": 68107498,
+      "sha256": "eea261f4885c6269c8f65855948813020db5e1be16d368e7576e24afd7e1440c",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/doc-tools-1.2-arm64.zip",
       "license": "Apache-2.0 / GPL-2.0-or-later (see notices)",
       "commands": [
         {
@@ -946,24 +946,40 @@
         {
           "name": "pandoc",
           "binary": "bin/pandoc",
-          "type": "static"
+          "type": "dynamic",
+          "preloads": [
+            "lib/libandroid-posix-semaphore.so",
+            "lib/libandroid-utimes.so",
+            "lib/libiconv.so",
+            "lib/libgmp.so",
+            "lib/libffi.so",
+            "lib/liblua5.4.so.5.4",
+            "lib/libz.so.1"
+          ]
         }
       ]
     },
     {
       "id": "shell-tools",
-      "title": "Shell tools (ShellCheck 0.12.0)",
-      "description": "ShellCheck static aarch64 binary for shell script linting.",
-      "version": "1.1",
-      "size": 2235021,
-      "sha256": "ae9c02f9190f1596a779b16a6c711e4982466522ce428c0073c7720fb16e032a",
-      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/shell-tools-1.1-arm64.zip",
+      "title": "Shell tools (ShellCheck 0.12.0 GHC-cross)",
+      "description": "ShellCheck 0.12.0 cross-compiled with GHC 9.12.2 for aarch64-linux-android33.",
+      "version": "1.2",
+      "size": 5307661,
+      "sha256": "d68bd276e5f9732f876d1687377c2f8ca48169a6465a7c3ac9e5c1793513e442",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/shell-tools-1.2-arm64.zip",
       "license": "GPL-3.0-or-later",
       "commands": [
         {
           "name": "shellcheck",
           "binary": "bin/shellcheck",
-          "type": "static"
+          "type": "dynamic",
+          "preloads": [
+            "lib/libandroid-posix-semaphore.so",
+            "lib/libandroid-utimes.so",
+            "lib/libiconv.so",
+            "lib/libgmp.so",
+            "lib/libffi.so"
+          ]
         }
       ]
     }

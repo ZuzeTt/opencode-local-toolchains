@@ -8,11 +8,24 @@ SRC_LICENSE="${SHELLCHECK_LICENSE:-/tmp/opencode/bincheck/shellcheck-v0.12.0/LIC
 VERSION="${SHELL_TOOLS_VERSION:-1.0}"
 PACK="$WORK/pack/shell-tools"
 OUT="$ROOT/dist"
-rm -rf "$PACK"; mkdir -p "$PACK/bin" "$PACK/notices" "$OUT"
-cp -L "$SRC" "$PACK/bin/shellcheck"
+rm -rf "$PACK"; mkdir -p "$PACK/bin" "$PACK/lib" "$PACK/notices" "$OUT"
+GHC_OUT="${GHC_OUT:-$WORK/subagent-ghc/out}"
+if [ -f "$GHC_OUT/bin/shellcheck" ]; then
+  cp -L "$GHC_OUT/bin/shellcheck" "$PACK/bin/shellcheck"
+  for lib in libandroid-posix-semaphore.so libandroid-utimes.so libffi.so libgmp.so libiconv.so; do
+    cp -L "$GHC_OUT/lib/$lib" "$PACK/lib/$lib"
+  done
+  patchelf --set-soname libandroid-posix-semaphore.so "$PACK/lib/libandroid-posix-semaphore.so"
+  patchelf --set-soname libandroid-utimes.so "$PACK/lib/libandroid-utimes.so"
+  GHC_BUILT=1
+else
+  cp -L "$SRC" "$PACK/bin/shellcheck"
+  GHC_BUILT=0
+fi
 # Android app seccomp returns SIGSYS for set_robust_list (99) and rseq (293), which glibc's
 # static startup/threads use as optional optimizations. Patch every such svc to a harmless
 # return (success / -ENOSYS) so the official static aarch64 binary runs under untrusted_app.
+if [ "$GHC_BUILT" = "0" ]; then
 python3 - "$PACK/bin/shellcheck" <<'PYFIX'
 import sys
 path=sys.argv[1]; b=bytearray(open(path,'rb').read()); pat=bytes.fromhex('010000d4'); pos=0; n=0
@@ -36,10 +49,11 @@ while True:
 print('patched blocked syscalls:',n)
 open(path,'wb').write(b)
 PYFIX
+fi
 chmod 755 "$PACK/bin/shellcheck"
 cp -L "$SRC_LICENSE" "$PACK/notices/ShellCheck-LICENSE.txt" 2>/dev/null || true
 cat > "$PACK/USAGE.txt" <<'TXT'
-OpenCode Local shell-tools: ShellCheck 0.12.0 (official static aarch64 ELF, loader type=static;\npatch skips blocked set_robust_list/rseq syscalls so static glibc works under Android app seccomp).
+OpenCode Local shell-tools: ShellCheck 0.12.0 (GHC 9.12.2 cross-compiled from source for\naarch64-linux-android33, dynamic PIE; bundled Termux runtime libs in lib/).
 TXT
 ZIP="$OUT/shell-tools-${VERSION}-arm64.zip"; rm -f "$ZIP"
 (cd "$PACK" && zip -9 -r -q "$ZIP" .)
