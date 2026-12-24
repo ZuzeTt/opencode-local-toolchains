@@ -201,23 +201,73 @@ Commands (3): `lldb` 23.1.8, `lldb-server` 23.1.8, `gdb` 18.1. Requires `clang`.
   Note: launching app-storage target via debugger may be denied by Android W^X (same caveat as
   dlv); attaching may depend on SELinux.
 
-### 5. `media-tools` — TODO
-- `ffmpeg` (+ `ffprobe`): NDK clang, `--enable-cross-compile --target-os=android --arch=aarch64`,
-  `-O3`/ThinLTO; strip; determine codecs/demuxers to enable static libs.
-- `imagemagick` (`magick`/`convert`): heavy delegates: build static/minimal cross deps
-  (libpng, libjpeg(-turbo), libtiff, libwebp, zlib, freetype/fontconfig, lcms2, libxml2 as
-  needed); configure NDK clang ThinLTO.
-- `tesseract` OCR + `leptonica`: cross-build leptonica and tesseract with image deps; include
-  `tessdata` language files (`eng`, `rus`, maybe `osd`) as data in pack; verify `tesseract --version`.
+### 5. `media-tools` — DONE (published `1.1`, asset `media-tools-1.1-arm64.zip`)
+Commands: `ffmpeg`, `ffprobe` 9.1; `tesseract` 5.5.6; ImageMagick 7.1.2-38 aliases `magick`,
+`convert`, `identify`, `mogrify`, `montage`, `composite`, `compare`, `stream`. Requires `clang`.
+- Shared static deps in `.work/prefix/media-deps` (NDK clang `-O3 -DNDEBUG -fPIC`, CMake/autotools):
+  zlib 1.4, libpng 1.6.54, libjpeg-turbo 3.2.2, libtiff 4.7.1, freetype 2.14.1, lcms2 2.19,
+  libwebp 1.6.0, leptonica 1.87.0, tesseract 5.5.6, poppler 26.12.0.
+- FFmpeg 9.1: configure `--enable-cross-compile --target-os=android --arch=aarch64 --cpu=armv8-a
+  --cc=... --cxx=... --ar=llvm-ar --ranlib=llvm-ranlib --strip=llvm-strip --sysroot=...
+  --extra-cflags="-O3 -DNDEBUG -fPIE" --extra-ldflags="-fPIE -pie -Wl,--gc-sections -s"
+  --enable-static --disable-shared --disable-doc --disable-debug --disable-ffplay --enable-ffmpeg
+  --enable-ffprobe --enable-zlib --disable-autodetect`; **must include `--enable-zlib`** (with
+  `--disable-autodetect`, PNG encoder/decoder omitted). NEEDED: libandroid/libm/libmediandk/
+  libcamera2ndk/libc (all Android system libs; loader resolves them).
+- Tesseract 5.5.6 + leptonica 1.87.0: leptonica CMake with PNG/JPEG/ZLIB/TIFF static deps
+  (`ENABLE_GIF/WEBP/OPENJPEG=OFF`); had to patch `$P/lib/cmake/tiff/TiffTargets.cmake`
+  `CMath::CMath` -> `m` (CMake 4.5/libtiff export issue) and
+  `$P/lib/cmake/leptonica/LeptonicaTargets.cmake` remove `ZLIB::ZLIB` interface; tesseract CMake
+  with `-DBUILD_TRAINING_TOOLS=OFF -DBUILD_TESTS=OFF -DOPENMP_BUILD=OFF -DGRAPHICS_DISABLED=ON
+  -DDISABLE_TIFF=ON -DDISABLE_ARCHIVE=ON -DDISABLE_CURL=ON -DLEPT_TIFF_RESULT=1`; patched out
+  `find_package(CpuFeaturesNdkCompat)` Android block in tesseract CMakeLists. Static binary only
+  bionic libs; pack includes tessdata_fast `eng`, `rus`, `osd` (~18MB) in `share/tessdata`,
+  env `TESSDATA_PREFIX=@PACK@/share/tessdata`.
+- ImageMagick 7.1.2-38: configure `--host=aarch64-linux-android --disable-shared --enable-static
+  --without-perl --without-x --disable-openmp --without-magick-plus-plus --without-modules
+  --without-xml --without-gslib --without-gvc --without-jbig --without-openjp2 --without-lqr
+  --without-openexr --without-raqm --without-heic --without-jxl --without-raw --without-dps
+  --without-djvu --without-fftw --without-fpx --without-wmf --with-utilities=yes
+  --with-zlib/png/jpeg/tiff/webp/freetype/lcms/yes` with `PKG_CONFIG_PATH=$P/lib/pkgconfig`.
+  Link needed `-lsharpyuv` appended to `MAGICK_LIBS` and both `.la` dependency_libs (libwebp
+  1.6 static requires libsharpyuv). Binary NEEDED libc++_shared.so -> preload
+  `../clang/lib/libc++_shared.so`; env `MAGICK_CONFIGURE_PATH=@PACK@/share/imagemagick`; pack
+  includes config dir + `share/fonts/DejaVuSans.ttf` (pass `-font .../DejaVuSans.ttf`).
+- Asset: `media-tools-1.1-arm64.zip`, 34,440,570 bytes, SHA-256
+  `8359b911f51ee917a54e476cce9f79ca9f98de332dd10e2ef951d46f51f618dc` (pack ~70MB).
+- Verified on phone (debug app): `ffmpeg`/`ffprobe` versions; ffmpeg lavfi testsrc -> PNG
+  (after zlib rebuild); `magick f.png f.jpg` + `identify`; font annotate -> PNG; `tesseract
+  ocr.png stdout -l eng` -> "HELLO OCR 123"; lists eng/osd/rus. 1.0 lacked PNG encoder/zlib and
+  leptonica TIFF; fixed in 1.1.
 
-### 6. `doc-tools` — TODO
-- `poppler-utils` (`pdftotext`, `pdftoppm`, etc.): cross-build poppler + freetype/fontconfig/
-  libpng/jpeg/tiff/lcms2 (share deps with media pack if possible; packs can duplicate libs or
-  depend on a shared `libs` pack — decide).
-- `qpdf`: C++ NDK ThinLTO, minimal deps (zlib/jpeg optional).
-- `pandoc`: **Haskell** — requires GHC cross-compiler for Android arm64 (approved). Build GHC
-  cross toolchain first (research GHC Android cross support / Hadrian), then pandoc deps
-  (aeson, skylighting, texmath, etc.); likely the largest task. Keep as a separate blocker/subtask.
+### 6. `doc-tools` — IN PROGRESS (published `1.0`: qpdf + poppler-utils; pandoc pending)
+- **qpdf 12.4.4 — DONE by subagent** (`.work/subagent-qpdf/out/qpdf`, REPORT.md): NDK clang
+  `-O3 -DNDEBUG -flto=thin`, static libjpeg-turbo 3.2.2 + zlib sysroot, built-in crypto, static
+  libc++; stripped 3,496,992 bytes, SHA-256
+  `f2b47dd566fb48c385ae9a2234d780ce710c022f09d0ed948ec56d4e873ef942`; NEEDED only
+  libm/libdl/libc; 16KB pages.
+- **poppler-utils 26.12.0 — DONE:** built in `.work/build-media-deps/poppler` with shared deps
+  (freetype/png/jpeg/tiff/lcms2/zlib/webp) static, `BUILD_SHARED_LIBS=OFF`, utils ON, cpp/glib/
+  qt5/qt6/boost/brotli/libopenjpeg/curl/nss3/gpgme/harfbuzz OFF; needed patch to
+  TiffTargets.cmake above. Binaries `pdfattach pdfdetach pdffonts pdfimages pdfinfo pdfseparate
+  pdftohtml pdftoppm pdftops pdftotext pdfunite`, NEEDED libandroid/libm/libdl/libc, stripped
+  in pack.
+- Pack `doc-tools` 1.0: `doc-tools-1.0-arm64.zip`, 17,369,190 bytes, SHA-256
+  `701cc1d120936595273ec2ef9bd5a5fd71a10ab54efad993537318823010664b` (commit `bf5d2d7`),
+  `scripts/package-doc-tools.sh`. Verified on phone: qpdf 12.4.4, pdftotext/pdfinfo/pdftoppm
+  26.12.0; ImageMagick PNG->PDF then pdfinfo, qpdf --check/--linearize, pdftoppm -> PNG all ok.
+- **pandoc — pending GHC subagent:** research found official pandoc 3.15 linux-arm64 is a static
+  ET_EXEC (180MB, no INTERP/NEEDED, musl/GHC 9.10.3) tested on device API37; also
+  termux/ghc-cross-tools `ghc-v9.12.2+patch1` works on host (cross compiling YES, target
+  aarch64-unknown-linux, LLVM target android) and Termux has pandoc 3.15/shellcheck 0.12.0
+  cross recipes (dynamic bionic binaries needing libgmp/libffi/libiconv/ncurses/etc). Follow-up
+  subagent is attempting true GHC-cross build; fallback static binaries in
+  `/tmp/opencode/bincheck/`. Report `/tmp/opencode/ghc-subagent-report.md`.
+- **Loader static ET_EXEC support (app repo, uncommitted, needs build/test/.25):**
+  `tool_loader.c` `run_static` patched: if `e_type == ET_EXEC` map PT_LOAD at fixed p_vaddr
+  (base 0) instead of random base; AT_PHDR computed from containing LOAD; keep file mapped until
+  stack built (fix UAF of eh). Needed for official static pandoc/shellcheck (ET_EXEC vaddr
+  0x400000, 2 LOAD; shellcheck has small PT_TLS which static glibc sets via TPIDR itself).
 
 ### 7. `shell-tools` — TODO
 - `shfmt`: Go (could be in go-tools).
