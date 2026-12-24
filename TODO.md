@@ -240,7 +240,7 @@ Commands: `ffmpeg`, `ffprobe` 9.1; `tesseract` 5.5.6; ImageMagick 7.1.2-38 alias
   ocr.png stdout -l eng` -> "HELLO OCR 123"; lists eng/osd/rus. 1.0 lacked PNG encoder/zlib and
   leptonica TIFF; fixed in 1.1.
 
-### 6. `doc-tools` — IN PROGRESS (published `1.0`: qpdf + poppler-utils; pandoc pending)
+### 6. `doc-tools` — DONE (published `1.1`, asset `doc-tools-1.1-arm64.zip`: qpdf, poppler-utils, pandoc)
 - **qpdf 12.4.4 — DONE by subagent** (`.work/subagent-qpdf/out/qpdf`, REPORT.md): NDK clang
   `-O3 -DNDEBUG -flto=thin`, static libjpeg-turbo 3.2.2 + zlib sysroot, built-in crypto, static
   libc++; stripped 3,496,992 bytes, SHA-256
@@ -256,23 +256,35 @@ Commands: `ffmpeg`, `ffprobe` 9.1; `tesseract` 5.5.6; ImageMagick 7.1.2-38 alias
   `701cc1d120936595273ec2ef9bd5a5fd71a10ab54efad993537318823010664b` (commit `bf5d2d7`),
   `scripts/package-doc-tools.sh`. Verified on phone: qpdf 12.4.4, pdftotext/pdfinfo/pdftoppm
   26.12.0; ImageMagick PNG->PDF then pdfinfo, qpdf --check/--linearize, pdftoppm -> PNG all ok.
-- **pandoc — pending GHC subagent:** research found official pandoc 3.15 linux-arm64 is a static
+- **pandoc 3.15 — DONE (static official build):** research found official pandoc 3.15 linux-arm64 is a static
   ET_EXEC (180MB, no INTERP/NEEDED, musl/GHC 9.10.3) tested on device API37; also
   termux/ghc-cross-tools `ghc-v9.12.2+patch1` works on host (cross compiling YES, target
   aarch64-unknown-linux, LLVM target android) and Termux has pandoc 3.15/shellcheck 0.12.0
   cross recipes (dynamic bionic binaries needing libgmp/libffi/libiconv/ncurses/etc). Follow-up
   subagent is attempting true GHC-cross build; fallback static binaries in
   `/tmp/opencode/bincheck/`. Report `/tmp/opencode/ghc-subagent-report.md`.
-- **Loader static ET_EXEC support (app repo, uncommitted, needs build/test/.25):**
+- **Loader static ET_EXEC support (app .25, commit `b66e382`+zero-GPR fix `8ca485f`):**
   `tool_loader.c` `run_static` patched: if `e_type == ET_EXEC` map PT_LOAD at fixed p_vaddr
   (base 0) instead of random base; AT_PHDR computed from containing LOAD; keep file mapped until
   stack built (fix UAF of eh). Needed for official static pandoc/shellcheck (ET_EXEC vaddr
   0x400000, 2 LOAD; shellcheck has small PT_TLS which static glibc sets via TPIDR itself).
 
-### 7. `shell-tools` — TODO
-- `shfmt`: Go (could be in go-tools).
-- `shellcheck`: **Haskell** — same GHC cross toolchain as pandoc; build Haskell package on cross
-  GHC; large blocker.
+### 7. `shell-tools` — DONE (published `1.1`, asset `shell-tools-1.1-arm64.zip`)
+- `shellcheck` 0.12.0 official static aarch64 ELF (ET_EXEC, glibc-static, 8.0MB) via loader
+  `type=static`. `scripts/package-shell-tools.sh` patches (Python scan for `svc #0` preceded by
+  `mov x8,#99` set_robust_list / `#293` rseq) four syscalls: x8=99 -> `mov w0,#0` (success),
+  x8=293 -> `mov w0,#-38` (ENOSYS). Needed because Android app seccomp returns SIGSYS for those
+  syscalls used by static glibc startup/threads; without patch found via GDB on phone (x8=99 then
+  293). Also static glibc atexit crash fixed in loader by zeroing GPRs before entry (x0 as
+  rtld_fini; see run_static).
+- Asset: `shell-tools-1.1-arm64.zip`, 2,235,021 bytes, SHA-256
+  `ae9c02f9190f1596a779b16a6c711e4982466522ce428c0073c7720fb16e032a`.
+- Verified on phone: `shellcheck --version` 0.12.0; lint output with SC2154/SC2086, exit 1 on
+  warnings, exit 0 on clean script.
+- Note: official static binaries (pandoc 3.15 musl-static, shellcheck 0.12.0 glibc-static) are
+  used; GHC-cross subagent attempt in `.work/subagent-ghc` still running separately (report
+  `/tmp/opencode/ghc-subagent-report.md`); if a true GHC-cross build is required later, it can
+  replace these assets. No GHC cross-built packages are currently in the published packs.
 
 ## Current app/toolchains repo state
 
@@ -282,7 +294,15 @@ Commands: `ffmpeg`, `ffprobe` 9.1; `tesseract` 5.5.6; ImageMagick 7.1.2-38 alias
   - `origin` -> `anomalyco/opencode-mobile.git` (upstream)
   - Latest app commit on `fork/main`: `265dcc9442615279a45291a25cfef1abd0883b19` (release .22 docs),
     previous `7e4bf04` (HTTP cache fix), `7260a27` (MCP toolchain tools), `97d6bf1` (release .21).
-- App release `.24` **published and installed** (commit `4494741`): adds Go PIE loader support
+- App release `.25` **published and installed** (commit `643f161`): static ET_EXEC loader + zero GPRs
+  before entry, 8MB static stack, media-tools 1.1, doc-tools 1.1, shell-tools 1.1. APK
+  `OpenCode-Local-0.9.11-local.25-arm64.apk` 113,658,946 bytes, SHA-256
+  `3ec2a16ebc5c98edc927702b8712af95ea040e9c4eda6b224489fa6425dc6732`,
+  <https://github.com/ZuzeTt/opencode-local/releases/tag/v0.9.11-local.25>. Previous `.24`
+  (published/verified): Go PIE loader + go-tools 1.2, APK 113,658,946 bytes SHA
+  `30aade74…9a1ee76`. Installed in place over `.23`/`.25` preserving `firstInstallTime`
+  2026-12-23 21:32:13.
+- Old line (for history): App release `.24` **published and installed** (commit `4494741`): adds Go PIE loader support
   (`run_go` in libtool_loader) + go-tools 1.2. APK `OpenCode-Local-0.9.11-local.24-arm64.apk`
   113,658,946 bytes, SHA-256 `30aade74d37a09df4de45f7f9336b2a3724a60b734307babc743d8b5a9a1ee76`,
   <https://github.com/ZuzeTt/opencode-local/releases/tag/v0.9.11-local.24>. Installed in place
@@ -303,8 +323,8 @@ Commands: `ffmpeg`, `ffprobe` 9.1; `tesseract` 5.5.6; ImageMagick 7.1.2-38 alias
   `ZuzeTt/opencode-local-toolchains`; latest commit `8477ce6` (manifest rust-tools 1.100.1-3).
   Manifest packs currently: `clang` 23.1.8-2, `rust` 1.100.1-3, `rust-tools` 1.100.1-3.
 - Phone: Realme GT Neo 6 (Android 17), adb serial via mDNS
-  `adb-1d108f01-1cxUjJ._adb-tls-connect._tcp`; release app `ai.opencode.mobilecode.local` is `.24`
-  (verified); debug app uninstalled; all adb forwards (13750-13769) removed; `stayon` false.
+  `adb-1d108f01-1cxUjJ._adb-tls-connect._tcp`; release app `ai.opencode.mobilecode.local` is `.25`
+  (verified); debug app uninstalled; all adb forwards (13750-13777) removed; `stayon` false.
   Debug package install path `/data/user/0/ai.opencode.mobilecode.local.debug/files/...`; debug MCP
   port 4098 (token in shared_prefs/local_android_mcp.xml), OpenCode server password in
   shared_prefs/local_opencode_server.xml. `/tmp/opencode/ocsh.py` helper expects port/password
