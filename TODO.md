@@ -1,0 +1,156 @@
+# OpenCode Local toolchains — staged pack plan (TODO)
+
+Last updated: 2026-12-24 (after app release `0.9.11-local.22` build / first staged pack `rust-tools`).
+
+User request (all as **separate downloadable packs**, phased rollout accepted; GHC cross-compile
+explicitly approved for Haskell tools):
+
+```
+cmake, meson, ninja, autoconf, automake, libtool,
+rustfmt, clippy, rustdoc, rust-analyzer,
+go, gdb, lldb, delve, lldb-server,
+ffmpeg, imagemagick, tesseract ocr, pandoc, poppler-utils, qpdf,
+gh, shellcheck, shfmt
+```
+
+Optimization/flags: approximately like LLVM/Rust:
+- C/C++: NDK r28c clang, `-O3 -DNDEBUG -flto=thin`, thin LTO linker (lld), strip.
+- Rust: `[rust] optimize = true`, `debug = false`, `lto = "thin"`, `codegen-units = 0`,
+  `-C opt-level=3`.
+- Go: Go compiler does not support C++-style `-O3`/ThinLTO; use normal Go optimizations
+  (`-trimpath`, `-ldflags="-s -w"`).
+- Haskell (pandoc/shellcheck): GHC cross toolchain (must be built; host has `/usr/bin/ghc`).
+- User note: processor is free now, build next packages on all cores (`-j6` on this host).
+
+## Proposed packs and status
+
+### 1. `rust-tools` — DONE (published `1.100.1-3`)
+Tools: `rustfmt`, `cargo-fmt`, `cargo-clippy`, `clippy-driver`, `rustdoc`,
+`rust-analyzer`, `rust-analyzer-proc-macro-srv`.
+Requires: `rust` (which requires `clang`).
+- Scripts: `scripts/build-rust-tools.sh`, `scripts/package-rust-tools.sh`.
+- Patches: `patches/rust/0016-bootstrap-tool-llvm-libdir.patch` (tool link uses target LLVM
+  `LLVM_PREFIX/lib` via `OC_TARGET_LLVM_LIBDIR`), `0017-cargo-clippy-driver-env.patch`
+  (`OC_CLIPPY_DRIVER` override because loader's `current_exe` is the loader stub); cargo-fmt uses
+  manifest env `RUSTFMT=@BIN@/rustfmt`.
+- Exported `OC_TARGET_LLVM_LIBDIR="$LLVM_PREFIX/lib"` in `scripts/build-rust.sh`.
+- Asset: `rust-tools-1.100.1-arm64.zip`, 25,023,031 bytes, SHA-256
+  `0a2fa689a5dfa9704b1313578754c3ae3debae5ed64cae47d8367f61fd662451`, in `packs-v1`.
+- Manifest: `rust-tools` 1.100.1-3, requires `rust`, preloads
+  `../clang/lib/libc++_shared.so`, `../clang/lib/libLLVM.so`,
+  `../rust/lib/librustc_driver-07bf6a22b5260a09.so`; env `OC_RUST_SYSROOT=@ROOT@/packs/rust`.
+- Verified on phone (`untrusted_app`): rustfmt 1.11.0-stable, cargo fmt, cargo clippy
+  (compiled small crate), rustdoc 1.100.1 (generated docs), rust-analyzer 1.100.1.
+  `rust-analyzer-proc-macro-srv` is packaged as a command; proc-macro server discovery still
+  unverified (may need rust-analyzer config to point at PATH/sysroot).
+- Toolchains repo commits: `da21c3a`, `5384d58`, `8477ce6` (latest manifest).
+
+### 2. `build-tools` — TODO (next)
+- `cmake`: cross-build CMake for Android arm64 (NDK clang, `-O3`/ThinLTO); check static/dynamic
+  with only bionic libs. Host cmake 4.5.2 available.
+- `ninja`: small C++ NDK clang ThinLTO build.
+- `meson`: pure Python. Options: vendor wheel/source into standalone Python (`files/local-opencode/python`)
+  + command wrapper. Tool loader only runs ELF, so `meson` command needs a launcher (python CLI
+  dispatch or tiny ELF wrapper) — note scripts in app data cannot be exec'd directly under W^X.
+- `autoconf`, `automake`: need **Perl** + **m4** (+ shell) on device; build Perl 5 (cross), m4,
+  then package autoconf/automake scripts; likely include `autoreconf`.
+- `libtool` (`libtoolize`): shell + m4 macros; package with autotools; needs bash (exists).
+- Add a `perl`/`m4` dependency in this pack (commands available after install).
+- Likely pack id `build-tools`, version `1-1`, requires none (or `python` not needed for meson if
+  bundled inside pack/wrapper; decide).
+
+### 3. `go-tools` — TODO
+- `go`: full Go toolchain for Android arm64 (Go source bootstrap; host Go 1.27.5 at `/usr/bin/go`;
+  Termux patches may be needed). Verify `go build`/`go run` on phone; CGO optional.
+- `gh` (GitHub CLI), `shfmt`, `delve` (dlv): cross-compile Go binaries for Android arm64
+  (`GOOS=android GOARCH=arm64 CGO_ENABLED=0` or verify); `-trimpath -ldflags="-s -w"`.
+- `shfmt` belongs here or `shell-tools`; `delve` debugger can also be listed in debug tools but
+  do it here with Go.
+- Analyze whether `go` needs `GOROOT`/`GOPATH` env in manifest config
+  (`GOROOT=@PACK@/go`, `GOPATH` under HOME, `CGO_ENABLED`).
+
+### 4. `debug-tools` — TODO
+- `lldb`, `lldb-server`: build from existing LLVM 23.1.8 source (`.work/src/llvm-project-23.1.8.src/lldb`)
+  with ThinLTO; likely configure `LLVM_ENABLE_PROJECTS="clang;lld;lldb"` in separate build dir or
+  add to existing; disable Python (`-DLLDB_ENABLE_PYTHON=OFF`), libedit/XML2/FFI off; package
+  required libs (`liblldb`? lldb-server static/dynamic) and commands/config preloads.
+- `gdb`: GNU GDB cross-compile for Android arm64 (consider `--host=aarch64-linux-android
+  --target=aarch64-linux-android`, disable readline/termcap/python, bionic patches; hard).
+- `delve` could live here too; `lldb-server` needed for remote/on-device debugging.
+
+### 5. `media-tools` — TODO
+- `ffmpeg` (+ `ffprobe`): NDK clang, `--enable-cross-compile --target-os=android --arch=aarch64`,
+  `-O3`/ThinLTO; strip; determine codecs/demuxers to enable static libs.
+- `imagemagick` (`magick`/`convert`): heavy delegates: build static/minimal cross deps
+  (libpng, libjpeg(-turbo), libtiff, libwebp, zlib, freetype/fontconfig, lcms2, libxml2 as
+  needed); configure NDK clang ThinLTO.
+- `tesseract` OCR + `leptonica`: cross-build leptonica and tesseract with image deps; include
+  `tessdata` language files (`eng`, `rus`, maybe `osd`) as data in pack; verify `tesseract --version`.
+
+### 6. `doc-tools` — TODO
+- `poppler-utils` (`pdftotext`, `pdftoppm`, etc.): cross-build poppler + freetype/fontconfig/
+  libpng/jpeg/tiff/lcms2 (share deps with media pack if possible; packs can duplicate libs or
+  depend on a shared `libs` pack — decide).
+- `qpdf`: C++ NDK ThinLTO, minimal deps (zlib/jpeg optional).
+- `pandoc`: **Haskell** — requires GHC cross-compiler for Android arm64 (approved). Build GHC
+  cross toolchain first (research GHC Android cross support / Hadrian), then pandoc deps
+  (aeson, skylighting, texmath, etc.); likely the largest task. Keep as a separate blocker/subtask.
+
+### 7. `shell-tools` — TODO
+- `shfmt`: Go (could be in go-tools).
+- `shellcheck`: **Haskell** — same GHC cross toolchain as pandoc; build Haskell package on cross
+  GHC; large blocker.
+
+## Current app/toolchains repo state
+
+- App repo: `/home/akula/Projects/opencode-mobile-local`; remotes:
+  - `fork` -> `git@github.com:ZuzeTt/opencode-local.git` (new real fork; default `main`)
+  - `github` -> `git@github.com:ZuzeTt/opencode-local-archive.git` (old repo, private archive)
+  - `origin` -> `anomalyco/opencode-mobile.git` (upstream)
+  - Latest app commit on `fork/main`: `265dcc9442615279a45291a25cfef1abd0883b19` (release .22 docs),
+    previous `7e4bf04` (HTTP cache fix), `7260a27` (MCP toolchain tools), `97d6bf1` (release .21).
+- App release `.22`:
+  - APK: `OpenCode-Local-0.9.11-local.22-arm64.apk`, 113,642,562 bytes, SHA-256
+    `c70385bf9aa2cdf11594f9431b6236f09b985788a57a061f6f9ea07ef3db3d83`.
+  - Built/signed; release install over `.21` on phone was started in background; **verify
+    installed version .22, then publish GitHub release `v0.9.11-local.22`** (asset + release notes;
+    notes not yet written to file after /tmp cleanup; reconstruct from CHANGELOG `.22`).
+  - App features added: MCP tools `toolchains_list`, `toolchains_install` (background, auto deps,
+    returns immediately, poll list), `toolchains_remove`; manifest/download HTTP cache disabled
+    (`useCaches=false`, `Cache-Control: no-cache`).
+- Toolchains repo: `/home/akula/Projects/opencode-local-toolchains`, remote `github` ->
+  `ZuzeTt/opencode-local-toolchains`; latest commit `8477ce6` (manifest rust-tools 1.100.1-3).
+  Manifest packs currently: `clang` 23.1.8-2, `rust` 1.100.1-3, `rust-tools` 1.100.1-3.
+- Phone: Realme GT Neo 6 (Android 17), adb serial via mDNS
+  `adb-1d108f01-1cxUjJ._adb-tls-connect._tcp`; release app `ai.opencode.mobilecode.local`
+  currently `.21` -> installing `.22`; debug app `.debug` still installed from tests (with
+  clang/rust/rust-tools installed) — **uninstall `.debug` after release .22 verification**;
+  restore `svc power stayon false`; clean adb forwards (13750-13762).
+- Build environment:
+  - `TOOLCHAIN_WORK` = `/home/akula/Projects/opencode-local-toolchains/.work`.
+  - LLVM ThinLTO build in `.work/build-llvm`, prefix `.work/prefix/llvm`.
+  - Rust source/build tree `.work/src/rustc-1.100.1-src`; stage2 tools in
+    `build/x86_64-unknown-linux-gnu/stage2-tools/aarch64-linux-android/release/`.
+  - NDK r28c: `/mnt/disk_sdb3/Android-Studio/Sdk/ndk/28.2.13676358`.
+  - Host tools: `zig 0.17.1`, `cmake 4.5.2`, `ninja 1.13.2`, `go 1.27.5`, `perl`, `m4`,
+    `ghc` at `/usr/bin/ghc`, `ffmpeg`, `tesseract`, `qpdf`, `poppler` tools (use as build deps
+    / references; Android targets must be cross-built).
+  - Disk ~38GB free; LLVM/Rust caches are large. Use `-j6` for next builds.
+  - Rust toolchain build logs: `.work/rust-tools-build{,2,3,4}.log`.
+  - Note: `x.py build --stage 2 src/tools/...` used with env
+    `PATH=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH`,
+    `OC_TARGET_LLVM_CONFIG=$WORK/prefix/llvm/bin/llvm-config-target`,
+    `OC_TARGET_LLVM_LIBDIR=$WORK/prefix/llvm/lib`.
+  - Patch list in `scripts/build-rust.sh` now includes 0016 and 0017.
+
+## Next immediate steps for next session
+1. Verify phone release `.22` installed and publish `v0.9.11-local.22` GitHub release (APK asset
+   path above; source commit `265dcc9`; include MCP bridge + rust-tools pack notes). Uninstall
+   debug, clean adb forwards, stayon false.
+2. Start `build-tools` pack (cmake/ninja first; meson; perl+m4+autoconf+automake+libtool).
+3. Then `go-tools`, `debug-tools`, `media-tools`, `doc-tools`, `shell-tools`; for pandoc/shellcheck
+   build GHC cross first (or as dedicated stage).
+4. For every new pack: add manifest entry (short one-line description, requires if needed),
+   upload zip to release `packs-v1` (`gh release upload packs-v1 dist/<zip> --clobber`), bump
+   version, commit/push toolchains repo; test via MCP `toolchains_install` on phone debug app
+   (auto deps, no HTTP cache issue now).
