@@ -875,12 +875,12 @@
     },
     {
       "id": "doc-tools",
-      "title": "Document tools (qpdf 12.4.4, poppler-utils 26.12.0)",
-      "description": "qpdf and poppler-utils (pdftotext, pdftoppm, pdfinfo, pdffonts, pdfimages, ...).",
-      "version": "1.0",
-      "size": 17369190,
-      "sha256": "701cc1d120936595273ec2ef9bd5a5fd71a10ab54efad993537318823010664b",
-      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/doc-tools-1.0-arm64.zip",
+      "title": "Document tools (qpdf 12.4.4, poppler-utils 26.12.0, pandoc 3.15)",
+      "description": "qpdf, poppler-utils pdf* tools, and pandoc 3.15 static aarch64.",
+      "version": "1.1",
+      "size": 58532503,
+      "sha256": "bb7154fa1a80a2e904881908cd2e4b99efc2ef78aefeaad07f73e7a7e6c5d083",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/doc-tools-1.1-arm64.zip",
       "license": "Apache-2.0 / GPL-2.0-or-later (see notices)",
       "commands": [
         {
@@ -942,6 +942,11 @@
           "name": "pdfunite",
           "binary": "bin/pdfunite",
           "type": "dynamic"
+        },
+        {
+          "name": "pandoc",
+          "binary": "bin/pandoc",
+          "type": "static"
         }
       ]
     },

@@ -15,6 +15,9 @@ rm -rf "$PACK"
 mkdir -p "$PACK/bin" "$PACK/notices" "$OUT"
 
 cp -L "$QPDF" "$PACK/bin/qpdf"
+# pandoc 3.15 official statically linked aarch64 build (ET_EXEC, musl-static, no dependencies)
+PANDOC="${PANDOC_BIN:-/tmp/opencode/bincheck/pandoc-3.15/bin/pandoc}"
+cp -L "$PANDOC" "$PACK/bin/pandoc"
 for t in pdfattach pdfdetach pdffonts pdfimages pdfinfo pdfseparate pdftohtml pdftoppm pdftops pdftotext pdfunite; do
   cp -L "$POP/$t" "$PACK/bin/$t"
 done
@@ -31,6 +34,7 @@ cp -L "$WORK/src/libpng-1.6.54/LICENSE" "$PACK/notices/libpng-LICENSE" 2>/dev/nu
 cp -L "$WORK/src/lcms2-2.19/COPYING" "$PACK/notices/lcms2-COPYING" 2>/dev/null || true
 cp -L "$WORK/src/tiff-4.7.1/LICENSE.md" "$PACK/notices/libtiff-LICENSE.md" 2>/dev/null || true
 cp -L "$WORK/src/zlib-1.4/LICENSE" "$PACK/notices/zlib-LICENSE" 2>/dev/null || true
+cp -L /tmp/opencode/bincheck/pandoc-3.15/COPYING.md "$PACK/notices/pandoc-COPYING.md" 2>/dev/null || cp -L /tmp/opencode/bincheck/pandoc-3.15/COPYRIGHT "$PACK/notices/pandoc-COPYRIGHT" 2>/dev/null || true
 
 cat > "$PACK/USAGE.txt" <<'EOF'
 OpenCode Local doc-tools (Android arm64)
@@ -39,6 +43,8 @@ OpenCode Local doc-tools (Android arm64)
 - poppler-utils 26.12.0: pdfattach, pdfdetach, pdffonts, pdfimages, pdfinfo, pdfseparate,
   pdftohtml, pdftoppm, pdftops, pdftotext, pdfunite (static libpoppler/freetype/libpng/jpeg/tiff/
   lcms2/zlib/webp; delegates: freetype jpeg png tiff lcms zlib, no JPX/curl/nss).
+- pandoc 3.15 (official statically linked aarch64 build, ET_EXEC, musl-static, no dependencies;
+  runs via loader type=static; +server +lua).
 EOF
 
 ZIP="$OUT/doc-tools-${VERSION}-arm64.zip"
