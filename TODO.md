@@ -165,14 +165,41 @@ Commands (6): `go` 1.27.5 (wrapper), `gofmt`, `gh` 2.108.0, `shfmt` 3.15.0, `dlv
   Note `go tool nm` not present in Go 1.27 target tool dir; `dlv exec ./prog` may be blocked by
   W^X on app-storage binaries.
 
-### 4. `debug-tools` — TODO
-- `lldb`, `lldb-server`: build from existing LLVM 23.1.8 source (`.work/src/llvm-project-23.1.8.src/lldb`)
-  with ThinLTO; likely configure `LLVM_ENABLE_PROJECTS="clang;lld;lldb"` in separate build dir or
-  add to existing; disable Python (`-DLLDB_ENABLE_PYTHON=OFF`), libedit/XML2/FFI off; package
-  required libs (`liblldb`? lldb-server static/dynamic) and commands/config preloads.
-- `gdb`: GNU GDB cross-compile for Android arm64 (consider `--host=aarch64-linux-android
-  --target=aarch64-linux-android`, disable readline/termcap/python, bionic patches; hard).
-- `delve` could live here too; `lldb-server` needed for remote/on-device debugging.
+### 4. `debug-tools` — DONE (published `1.2`, asset `debug-tools-1.2-arm64.zip`)
+Commands (3): `lldb` 23.1.8, `lldb-server` 23.1.8, `gdb` 18.1. Requires `clang`.
+- **LLDB:** added `lldb` to the existing LLVM 23.1.8 build tree: reconfigure
+  `.work/build-llvm` with `-DLLVM_ENABLE_PROJECTS="clang;lld;lldb" -DLLDB_ENABLE_PYTHON=OFF
+  -DLLDB_ENABLE_LIBEDIT=OFF -DLLDB_ENABLE_CURSES=OFF -DLLDB_ENABLE_LZMA=OFF
+  -DLLDB_ENABLE_LIBXML2=OFF -DLLDB_ENABLE_SWIG=OFF -DLLDB_ENABLE_LUA=OFF
+  -DLLDB_INCLUDE_TESTS=OFF -DLLDB_ENABLE_LIBCXX_TESTS=OFF
+  -DLLDB_ENABLE_PROTOCOL_SERVERS=OFF`, then `ninja -C .work/build-llvm -j6 lldb lldb-server`.
+  Outputs `bin/lldb`, `bin/lldb-server`, `lib/liblldb.so`; stripped with `llvm-strip
+  --strip-unneeded` (17M liblldb, 3.4M lldb-server, 183K lldb). Pack preloads clang pack
+  `../clang/lib/libLLVM.so`, `../clang/lib/libclang-cpp.so` (in that order) + `lib/liblldb.so`
+  for `lldb`; lldb-server preloads clang libs only.
+- **GDB:** GNU GDB 18.1 cross-built with NDK clang (`--host/--target=aarch64-linux-android`,
+  static, no Python/Guile/TUI/Expat/LZMA/zlib, `--with-gmp --with-mpfr` from static GMP 6.3.0 +
+  MPFR 4.2.2 built for Android in `.work/prefix/debug-tools`). Termux patches from
+  `packages/gdb` copied to `patches/gdb/` (all apply cleanly; `gnulib-configure.patch`,
+  `gdbsupport-*.patch`, `gdb-*.patch`, `gregset.h.patch`, `linux_thread_db_no_th_unique.patch`,
+  `fix-tmp_prefix.patch`, `gdbserver-configure.patch`). Build issues solved:
+  - GDB PIE loaded via `android_dlopen_ext` with PT_TLS (local-exec offsets) corrupted bionic
+    thread state (abort/free crash on `file`); rebuilt with `-ftls-model=global-dynamic`
+    (build-gdb2) and then removed GDB `thread_local` usage: `gdb/utils.c`, `gdb/cp-support.c`,
+    `gdb/event-top.c`, `gdbsupport/print-utils.cc`, `gdbsupport/safe-strerror.cc`
+    (`static thread_local` -> `static`) and `bfd/bfd.c` (`THREAD_LOCAL` empty). PT_TLS is now
+    zero-sized. Build tree used in script: `.work/build-gdb2`; incremental relink after patches.
+  - GDB data directory `/share/gdb` included (syscalls/system-gdbinit); manifest command `gdb`
+    preloads `../clang/lib/libc++_shared.so` and args `--data-directory=@PACK@/share/gdb`.
+- Asset: `debug-tools-1.2-arm64.zip`, 12,386,128 bytes, SHA-256
+  `913d2fea3098dd20d9e637419ae5150acfa2c71d203ec524b75d5ab48984364b` (pack ~31MB unpacked).
+- Verified on phone (debug app, clean MCP install 1.2): `lldb --version` 23.1.8,
+  `lldb-server version` 23.1.8, `lldb-server platform --help`; `lldb -b -o "target create ./hi"
+  -o "breakpoint set -n add"` resolves debug info/breakpoint; `gdb --version` 18.1;
+  `gdb -batch -ex "file ./hi" -ex "info address main" -ex "info functions add" -ex "disassemble
+  main"` works (data directory auto-injected); `lldb`/`gdb` can inspect ELF+debug symbols.
+  Note: launching app-storage target via debugger may be denied by Android W^X (same caveat as
+  dlv); attaching may depend on SELinux.
 
 ### 5. `media-tools` — TODO
 - `ffmpeg` (+ `ffprobe`): NDK clang, `--enable-cross-compile --target-os=android --arch=aarch64`,
