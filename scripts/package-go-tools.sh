@@ -54,6 +54,11 @@ esac
 case " $GOFLAGS " in
   *" -exec="*) ;; *) export GOFLAGS="${GOFLAGS:+$GOFLAGS }-exec=$BIN/oc-run" ;;
 esac
+export OC_GO_EXEC_WRAPPER="$BIN/oc-run"
+if [ "$1" = "tool" ] && [ -n "$2" ]; then
+  tool="$2"; shift 2
+  exec "$BIN/oc-run" "$PACK/go/pkg/tool/android_arm64/$tool" "$@"
+fi
 exec "$BIN/oc-run" "$PACK/go/bin/go" "$@"
 EOF
 chmod 755 "$PACK/bin/go-wrapper"

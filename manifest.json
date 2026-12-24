@@ -652,10 +652,10 @@
       "id": "go-tools",
       "title": "Go 1.27.5 toolchain (go, gofmt, gh, shfmt, delve)",
       "description": "Go 1.27.5 compiler/stdlib for Android arm64, plus gh 2.108.0, shfmt 3.15.0 and delve 1.28.0.",
-      "version": "1.1",
-      "size": 84334370,
-      "sha256": "0e81d9b5045282d0f7f4abef36ad69fe13548f481e0db4117668a308aa29dfaf",
-      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/go-tools-1.1-arm64.zip",
+      "version": "1.2",
+      "size": 84334681,
+      "sha256": "39f76cc034c6cb1e18054407b476eb7e9e2f45b97ee930459c39c1f9021702ce",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/go-tools-1.2-arm64.zip",
       "license": "BSD-3-Clause / MIT (see notices)",
       "requires": [
         "clang"
