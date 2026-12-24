@@ -751,6 +751,127 @@
           ]
         }
       ]
+    },
+    {
+      "id": "media-tools",
+      "title": "Media tools (FFmpeg 9.1, Tesseract 5.5.6, ImageMagick 7.1.2-38)",
+      "description": "ffmpeg/ffprobe, tesseract OCR with eng/rus/osd data, ImageMagick magick/convert.",
+      "version": "1.0",
+      "size": 33914057,
+      "sha256": "db349da28aaf33c8db7ba5f71e5024ff4ea095e394f55966bf753b0c6e270bbc",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/media-tools-1.0-arm64.zip",
+      "license": "LGPL/GPL/Apache-2.0/ImageMagick license (see notices)",
+      "requires": [
+        "clang"
+      ],
+      "commands": [
+        {
+          "name": "ffmpeg",
+          "binary": "bin/ffmpeg",
+          "type": "dynamic"
+        },
+        {
+          "name": "ffprobe",
+          "binary": "bin/ffprobe",
+          "type": "dynamic"
+        },
+        {
+          "name": "tesseract",
+          "binary": "bin/tesseract",
+          "type": "dynamic",
+          "env": {
+            "TESSDATA_PREFIX": "@PACK@/share/tessdata"
+          }
+        },
+        {
+          "name": "magick",
+          "binary": "bin/magick",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so"
+          ],
+          "env": {
+            "MAGICK_CONFIGURE_PATH": "@PACK@/share/imagemagick"
+          }
+        },
+        {
+          "name": "convert",
+          "binary": "bin/magick",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so"
+          ],
+          "env": {
+            "MAGICK_CONFIGURE_PATH": "@PACK@/share/imagemagick"
+          }
+        },
+        {
+          "name": "identify",
+          "binary": "bin/magick",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so"
+          ],
+          "env": {
+            "MAGICK_CONFIGURE_PATH": "@PACK@/share/imagemagick"
+          }
+        },
+        {
+          "name": "mogrify",
+          "binary": "bin/magick",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so"
+          ],
+          "env": {
+            "MAGICK_CONFIGURE_PATH": "@PACK@/share/imagemagick"
+          }
+        },
+        {
+          "name": "montage",
+          "binary": "bin/magick",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so"
+          ],
+          "env": {
+            "MAGICK_CONFIGURE_PATH": "@PACK@/share/imagemagick"
+          }
+        },
+        {
+          "name": "composite",
+          "binary": "bin/magick",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so"
+          ],
+          "env": {
+            "MAGICK_CONFIGURE_PATH": "@PACK@/share/imagemagick"
+          }
+        },
+        {
+          "name": "compare",
+          "binary": "bin/magick",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so"
+          ],
+          "env": {
+            "MAGICK_CONFIGURE_PATH": "@PACK@/share/imagemagick"
+          }
+        },
+        {
+          "name": "stream",
+          "binary": "bin/magick",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so"
+          ],
+          "env": {
+            "MAGICK_CONFIGURE_PATH": "@PACK@/share/imagemagick"
+          }
+        }
+      ]
     }
   ]
 }
