@@ -1,0 +1,23 @@
+--- a/compiler/rustc_llvm/build.rs
++++ b/compiler/rustc_llvm/build.rs
+@@ -182,8 +182,19 @@ fn main() {
+ 
+     restore_library_path();
+ 
+-    let llvm_config =
+-        PathBuf::from(tracked_env_var_os("LLVM_CONFIG").expect("LLVM_CONFIG was not set"));
++    // OpenCode Local cross-compile hook: when building the target (Android) rustc_llvm,
++    // use the target LLVM's llvm-config wrapper instead of the build machine's host LLVM.
++    let target_probe = env::var("TARGET").unwrap_or_default();
++    let host_probe = env::var("HOST").unwrap_or_default();
++    let llvm_config = if target_probe != host_probe {
++        match tracked_env_var_os("OC_TARGET_LLVM_CONFIG") {
++            Some(path) => PathBuf::from(path),
++            None => PathBuf::from(tracked_env_var_os("LLVM_CONFIG").expect("LLVM_CONFIG was not set")),
++        }
++    } else {
++        PathBuf::from(tracked_env_var_os("LLVM_CONFIG").expect("LLVM_CONFIG was not set"))
++    };
+ 
+     println!("cargo:rerun-if-changed={}", llvm_config.display());
+ 

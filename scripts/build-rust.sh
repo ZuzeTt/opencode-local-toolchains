@@ -21,7 +21,7 @@ fi
 if [ ! -f "$SRC/.oc-patched" ]; then
   echo "==> applying Android patches to Rust source"
   sed 's|@TERMUX_PKG_API_LEVEL@|33|g' "$ROOT/patches/rust/0001-set-TERMUX_PKG_API_LEVEL.diff" | (cd "$SRC" && patch -p1 --forward --batch)
-  for p in 0002-no-signal_handler.patch 0003-link-with-libc++_shared.patch 0005-define-fn-backtrace-getauxval.patch 0007-use-emulated-tls-on-android.patch 0008-cross-compile-error_index_generator.patch 0009-always-export-emutls.patch force-allow-edit-vendor.diff; do
+  for p in 0002-no-signal_handler.patch 0003-link-with-libc++_shared.patch 0005-define-fn-backtrace-getauxval.patch 0007-use-emulated-tls-on-android.patch 0008-cross-compile-error_index_generator.patch 0009-always-export-emutls.patch 0011-allow-unused-crate-deps.patch 0012-target-llvm-config.patch 0013-rust-sysroot-env.patch 0014-cargo-host-runner.patch force-allow-edit-vendor.diff; do
     (cd "$SRC" && patch -p1 --forward --batch < "$ROOT/patches/rust/$p")
   done
   sed "s|@TERMUX_PREFIX@|/data/user/0/ai.opencode.mobilecode.local/files/local-opencode/tmp|g" "$ROOT/patches/rust/0004-set-TMPDIR.patch" | (cd "$SRC" && patch -p1 --forward --batch)
@@ -33,28 +33,34 @@ fi
 echo "==> preparing target LLVM prefix"
 ( cd "$WORK/build-llvm" && ninja -j"$JOBS" install-llvm-headers >/dev/null )
 mkdir -p "$LLVM_PREFIX/lib" "$LLVM_PREFIX/bin"
-cp -L "$WORK/build-llvm/lib"/libLLVM.so* "$LLVM_PREFIX/lib/" 2>/dev/null || true
-rm -f "$LLVM_PREFIX/lib/libLLVM.so" 2>/dev/null || true
-# Find the actual versioned shared library and create the unversioned name for -lLLVM.
-LLVM_REAL="$(ls "$LLVM_PREFIX/lib"/libLLVM.so.* 2>/dev/null | head -1 || true)"
-if [ -n "$LLVM_REAL" ]; then ln -sf "$(basename "$LLVM_REAL")" "$LLVM_PREFIX/lib/libLLVM.so"; fi
+rm -f "$LLVM_PREFIX/lib/libLLVM.so" "$LLVM_PREFIX/lib"/libLLVM.so.* 2>/dev/null || true
+if [ -f "$WORK/build-llvm/lib/libLLVM.so" ]; then
+  cp -L "$WORK/build-llvm/lib/libLLVM.so" "$LLVM_PREFIX/lib/libLLVM.so"
+fi
 cat > "$LLVM_PREFIX/bin/llvm-config" <<WRAP
+#!/bin/sh
+exec "$HOST_LLVM_CONFIG" "\$@"
+WRAP
+chmod +x "$LLVM_PREFIX/bin/llvm-config"
+cat > "$LLVM_PREFIX/bin/llvm-config-target" <<WRAP
 #!/bin/sh
 PREFIX="$LLVM_PREFIX"
 HOST="$HOST_LLVM_CONFIG"
 for a in "\$@"; do
   case "\$a" in
-    --libs) echo "-L\$PREFIX/lib -lLLVM"; exit 0;;
+    --libs) echo "-lLLVM"; exit 0;;
     --ldflags) echo "-L\$PREFIX/lib"; exit 0;;
-    --cflags|--cxxflags|--cppflags) echo "-I\$PREFIX/include"; exit 0;;
+    --cflags|--cxxflags|--cppflags)
+      echo "-I\$PREFIX/include -std=c++17 -D_GNU_SOURCE -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS"; exit 0;;
     --includedir) echo "\$PREFIX/include"; exit 0;;
     --libdir) echo "\$PREFIX/lib"; exit 0;;
     --bindir) echo "\$PREFIX/bin"; exit 0;;
+    --components) echo "ipo bitreader bitwriter linker asmparser lto coverage instrumentation aarch64"; exit 0;;
   esac
 done
 exec "\$HOST" "\$@"
 WRAP
-chmod +x "$LLVM_PREFIX/bin/llvm-config"
+chmod +x "$LLVM_PREFIX/bin/llvm-config-target"
 
 mkdir -p "$WORK/prefix/rust"
 cat > "$SRC/bootstrap.toml" <<TOML
@@ -76,6 +82,9 @@ tools = ["cargo"]
 sanitizers = false
 android-ndk = "$NDK"
 
+[build.tool.cargo]
+features = ["vendored-openssl"]
+
 [install]
 prefix = "$WORK/prefix/rust"
 sysconfdir = "etc"
@@ -87,6 +96,8 @@ debug = false
 codegen-units = 0
 jemalloc = false
 channel = "stable"
+deny-warnings = false
+llvm-tools = false
 rpath = false
 lld = false
 
@@ -95,7 +106,7 @@ llvm-config = "$HOST_LLVM_CONFIG"
 rpath = true
 
 [target.aarch64-linux-android]
-llvm-config = "$LLVM_PREFIX/bin/llvm-config"
+llvm-config = "$HOST_LLVM_CONFIG"
 profiler = false
 
 [dist]
@@ -104,6 +115,7 @@ compression-formats = ["gz"]
 TOML
 
 export PATH="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH"
+export OC_TARGET_LLVM_CONFIG="$LLVM_PREFIX/bin/llvm-config-target"
 echo "==> building Rust (stage 2, host=target=aarch64-linux-android)"
 cd "$SRC"
 ./x.py install --stage 2 -j "$JOBS" > "$WORK/rust-build.log" 2>&1 || { tail -80 "$WORK/rust-build.log"; exit 1; }

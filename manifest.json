@@ -158,6 +158,162 @@
           "preloads": [
             "lib/libLLVM.so"
           ]
+        },
+        {
+          "name": "aarch64-linux-android-clang",
+          "binary": "bin/clang",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so",
+            "lib/libclang-cpp.so"
+          ],
+          "args": [
+            "-resource-dir=@PACK@/lib/clang/23",
+            "--sysroot=@PACK@/sysroot",
+            "--target=aarch64-linux-android33",
+            "-fintegrated-cc1"
+          ]
+        },
+        {
+          "name": "aarch64-linux-android33-clang",
+          "binary": "bin/clang",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so",
+            "lib/libclang-cpp.so"
+          ],
+          "args": [
+            "-resource-dir=@PACK@/lib/clang/23",
+            "--sysroot=@PACK@/sysroot",
+            "--target=aarch64-linux-android33",
+            "-fintegrated-cc1"
+          ]
+        },
+        {
+          "name": "aarch64-linux-android-clang++",
+          "binary": "bin/clang",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so",
+            "lib/libclang-cpp.so"
+          ],
+          "args": [
+            "-resource-dir=@PACK@/lib/clang/23",
+            "--sysroot=@PACK@/sysroot",
+            "--target=aarch64-linux-android33",
+            "-fintegrated-cc1"
+          ]
+        },
+        {
+          "name": "aarch64-linux-android33-clang++",
+          "binary": "bin/clang",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so",
+            "lib/libclang-cpp.so"
+          ],
+          "args": [
+            "-resource-dir=@PACK@/lib/clang/23",
+            "--sysroot=@PACK@/sysroot",
+            "--target=aarch64-linux-android33",
+            "-fintegrated-cc1"
+          ]
+        },
+        {
+          "name": "ar",
+          "binary": "bin/llvm-ar",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "aarch64-linux-android-ar",
+          "binary": "bin/llvm-ar",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "ranlib",
+          "binary": "bin/llvm-ranlib",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "aarch64-linux-android-ranlib",
+          "binary": "bin/llvm-ranlib",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "oc-run",
+          "binary": "bin/llvm-ar",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libc++_shared.so"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rust",
+      "title": "Rust 1.100.1 (rustc + cargo)",
+      "description": "Self-built Rust compiler, Cargo and standard library for Android arm64. Built from Rust 1.100.1 source with Termux Android patches, host = target aarch64-linux-android, linked against the self-built LLVM 23 from the Clang pack. Requires the Clang/LLVM pack installed.",
+      "version": "1.100.1-1",
+      "size": 84251212,
+      "sha256": "28398c6f8937ba354f2a380a3cdc01a765e51ec6fd0313d87b4fa950f6a75673",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/rust-1.100.1-arm64.zip",
+      "license": "MIT OR Apache-2.0",
+      "requires": [
+        "clang"
+      ],
+      "commands": [
+        {
+          "name": "rustc",
+          "binary": "bin/rustc",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so",
+            "../clang/lib/libLLVM.so",
+            "lib/librustc_driver-42dc87d4dc91f8ad.so"
+          ],
+          "args": [
+            "--sysroot=@PACK@"
+          ],
+          "env": {
+            "OC_RUST_SYSROOT": "@PACK@"
+          }
+        },
+        {
+          "name": "cargo",
+          "binary": "bin/cargo",
+          "type": "dynamic",
+          "preloads": [],
+          "args": [],
+          "env": {
+            "RUSTC": "@BIN@/rustc",
+            "CARGO_TARGET_AARCH64_LINUX_ANDROID_RUNNER": "@BIN@/oc-runner",
+            "CC_aarch64_linux_android": "@BIN@/aarch64-linux-android33-clang",
+            "CXX_aarch64_linux_android": "@BIN@/aarch64-linux-android33-clang++",
+            "AR_aarch64_linux_android": "@BIN@/aarch64-linux-android-ar",
+            "CFLAGS_aarch64_linux_android": "--target=aarch64-linux-android33",
+            "CXXFLAGS_aarch64_linux_android": "--target=aarch64-linux-android33",
+            "OC_HOST_RUNNER": "@BIN@/oc-runner"
+          }
+        },
+        {
+          "name": "oc-runner",
+          "binary": "bin/cargo",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so"
+          ]
         }
       ]
     }

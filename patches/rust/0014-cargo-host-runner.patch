@@ -1,0 +1,19 @@
+--- a/src/tools/cargo/src/compiler/compilation.rs
++++ b/src/tools/cargo/src/compiler/compilation.rs
+@@ -273,9 +273,13 @@
+         cmd: T,
+         pkg: &Package,
+     ) -> CargoResult<ProcessBuilder> {
+-        // Only use host runner when -Zhost-config is enabled
+-        // to ensure `target.<host>.runner` does not wrap build scripts.
+-        let builder = if !self.gctx.target_applies_to_host()?
++        // OpenCode Local (Android): build-script executables live in app-private storage where
++        // execve is denied by W^X/SELinux; run them through the APK's in-process loader stub.
++        let builder = if let Some(runner) = std::env::var_os("OC_HOST_RUNNER") {
++            let mut builder = ProcessBuilder::new(runner);
++            builder.arg(cmd);
++            builder
++        } else if !self.gctx.target_applies_to_host()?
+             && let Some((runner, args)) = self
+                 .runners
+                 .get(&CompileKind::Host)

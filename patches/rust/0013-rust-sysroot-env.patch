@@ -1,0 +1,15 @@
+--- a/compiler/rustc_session/src/filesearch.rs
++++ b/compiler/rustc_session/src/filesearch.rs
+@@ -276,6 +276,12 @@
+ /// This function checks if sysroot is found using env::args().next(), and if it
+ /// is not found, finds sysroot from current rustc_driver dll.
+ pub(crate) fn default_sysroot() -> PathBuf {
++    // OpenCode Local: the compiler runs in-process via libtool_loader.so (memfd image),
++    // so the executable/driver paths cannot locate the pack. Honor an env override
++    // exposed by the tool wrapper config.
++    if let Some(sysroot) = std::env::var_os("OC_RUST_SYSROOT") {
++        return PathBuf::from(sysroot);
++    }
+     fn default_from_rustc_driver_dll() -> Result<PathBuf, String> {
+         let dll = current_dll_path()?;
+ 
