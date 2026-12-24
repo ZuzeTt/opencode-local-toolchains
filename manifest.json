@@ -756,10 +756,10 @@
       "id": "media-tools",
       "title": "Media tools (FFmpeg 9.1, Tesseract 5.5.6, ImageMagick 7.1.2-38)",
       "description": "ffmpeg/ffprobe, tesseract OCR with eng/rus/osd data, ImageMagick magick/convert.",
-      "version": "1.0",
-      "size": 33914057,
-      "sha256": "db349da28aaf33c8db7ba5f71e5024ff4ea095e394f55966bf753b0c6e270bbc",
-      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/media-tools-1.0-arm64.zip",
+      "version": "1.1",
+      "size": 34440570,
+      "sha256": "8359b911f51ee917a54e476cce9f79ca9f98de332dd10e2ef951d46f51f618dc",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/media-tools-1.1-arm64.zip",
       "license": "LGPL/GPL/Apache-2.0/ImageMagick license (see notices)",
       "requires": [
         "clang"
