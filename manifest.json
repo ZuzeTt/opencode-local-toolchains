@@ -711,10 +711,10 @@
       "id": "debug-tools",
       "title": "Debug tools (LLDB 23.1.8, lldb-server, GDB 18.1)",
       "description": "LLDB 23.1.8, lldb-server and GNU GDB 18.1 for Android arm64.",
-      "version": "1.1",
-      "size": 12386334,
-      "sha256": "33f2f93778d8ae77bd161f95ce4d2204d0e0dd3915008c79d33f7b38645f3204",
-      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/debug-tools-1.1-arm64.zip",
+      "version": "1.2",
+      "size": 12386128,
+      "sha256": "913d2fea3098dd20d9e637419ae5150acfa2c71d203ec524b75d5ab48984364b",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/debug-tools-1.2-arm64.zip",
       "license": "Apache-2.0 WITH LLVM-exception / GPL-3.0-or-later (see notices)",
       "requires": [
         "clang"
