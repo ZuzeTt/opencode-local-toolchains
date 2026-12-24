@@ -240,7 +240,7 @@ Commands: `ffmpeg`, `ffprobe` 9.1; `tesseract` 5.5.6; ImageMagick 7.1.2-38 alias
   ocr.png stdout -l eng` -> "HELLO OCR 123"; lists eng/osd/rus. 1.0 lacked PNG encoder/zlib and
   leptonica TIFF; fixed in 1.1.
 
-### 6. `doc-tools` — DONE (published `1.1`, asset `doc-tools-1.1-arm64.zip`: qpdf, poppler-utils, pandoc)
+### 6. `doc-tools` — DONE (published `1.2`: qpdf, poppler-utils, GHC-cross pandoc)
 - **qpdf 12.4.4 — DONE by subagent** (`.work/subagent-qpdf/out/qpdf`, REPORT.md): NDK clang
   `-O3 -DNDEBUG -flto=thin`, static libjpeg-turbo 3.2.2 + zlib sysroot, built-in crypto, static
   libc++; stripped 3,496,992 bytes, SHA-256
@@ -256,7 +256,7 @@ Commands: `ffmpeg`, `ffprobe` 9.1; `tesseract` 5.5.6; ImageMagick 7.1.2-38 alias
   `701cc1d120936595273ec2ef9bd5a5fd71a10ab54efad993537318823010664b` (commit `bf5d2d7`),
   `scripts/package-doc-tools.sh`. Verified on phone: qpdf 12.4.4, pdftotext/pdfinfo/pdftoppm
   26.12.0; ImageMagick PNG->PDF then pdfinfo, qpdf --check/--linearize, pdftoppm -> PNG all ok.
-- **pandoc 3.15 — DONE (static official build):** research found official pandoc 3.15 linux-arm64 is a static
+- **pandoc 3.15 — DONE (true GHC-cross build in 1.2):** research found official pandoc 3.15 linux-arm64 is a static
   ET_EXEC (180MB, no INTERP/NEEDED, musl/GHC 9.10.3) tested on device API37; also
   termux/ghc-cross-tools `ghc-v9.12.2+patch1` works on host (cross compiling YES, target
   aarch64-unknown-linux, LLVM target android) and Termux has pandoc 3.15/shellcheck 0.12.0
@@ -269,7 +269,7 @@ Commands: `ffmpeg`, `ffprobe` 9.1; `tesseract` 5.5.6; ImageMagick 7.1.2-38 alias
   stack built (fix UAF of eh). Needed for official static pandoc/shellcheck (ET_EXEC vaddr
   0x400000, 2 LOAD; shellcheck has small PT_TLS which static glibc sets via TPIDR itself).
 
-### 7. `shell-tools` — DONE (published `1.1`, asset `shell-tools-1.1-arm64.zip`)
+### 7. `shell-tools` — DONE (published `1.2`: GHC-cross ShellCheck)
 - `shellcheck` 0.12.0 official static aarch64 ELF (ET_EXEC, glibc-static, 8.0MB) via loader
   `type=static`. `scripts/package-shell-tools.sh` patches (Python scan for `svc #0` preceded by
   `mov x8,#99` set_robust_list / `#293` rseq) four syscalls: x8=99 -> `mov w0,#0` (success),
@@ -281,10 +281,25 @@ Commands: `ffmpeg`, `ffprobe` 9.1; `tesseract` 5.5.6; ImageMagick 7.1.2-38 alias
   `ae9c02f9190f1596a779b16a6c711e4982466522ce428c0073c7720fb16e032a`.
 - Verified on phone: `shellcheck --version` 0.12.0; lint output with SC2154/SC2086, exit 1 on
   warnings, exit 0 on clean script.
-- Note: official static binaries (pandoc 3.15 musl-static, shellcheck 0.12.0 glibc-static) are
-  used; GHC-cross subagent attempt in `.work/subagent-ghc` still running separately (report
-  `/tmp/opencode/ghc-subagent-report.md`); if a true GHC-cross build is required later, it can
-  replace these assets. No GHC cross-built packages are currently in the published packs.
+- **1.2 update (GHC-cross) supersedes static 1.1:** subagent completed true GHC cross-compilation via
+  `termux/ghc-cross-tools ghc-v9.12.2+patch1`, cabal-install 3.16.1.0, NDK r30-beta2 and
+  Termux recipes, producing dynamic bionic PIE binaries:
+  - `pandoc` 255,132,384 bytes (SHA-256 `32e4d46cda2ce852e455957b482e23084ed9bb351678b65da38b144b0dc7fd60`),
+    NEEDED bionic + `libgmp`, `libffi`, `libiconv`, `libandroid-posix-semaphore`,
+    `libandroid-utimes`, `liblua5.4.so.5.4`, `libz.so.1`;
+  - `shellcheck` 18,740,368 bytes (SHA-256 `67b36b04f175c4fc96ff2186c0b94faa4a2f778b231d6acf9994af3557e5b693`),
+    NEEDED bionic + `libgmp`, `libffi`, `libiconv`, `libandroid-posix-semaphore`,
+    `libandroid-utimes`.
+  - Bundled libs in each pack's `lib/`; `patchelf --set-soname` on the two android shim libs
+    (they lacked SONAME); manifest commands changed to `type=dynamic` with explicit preload lists.
+  - Assets: `doc-tools-1.2-arm64.zip` 65MB (SHA-256 `eea261f4885c6269c8f65855948813020db5e1be16d368e7576e24afd7e1440c`),
+    `shell-tools-1.2-arm64.zip` 5.1MB (SHA-256 `d68bd276e5f9732f876d1687377c2f8ca48169a6465a7c3ac9e5c1793513e442`);
+    manifest commit `b2f1746`.
+  - **Verified on phone (debug app, MCP clean install 1.2):** GHC-cross `shellcheck --version`
+    0.12.0, lint SC2154/SC2086 exit 1, clean script exit 0; GHC-cross `pandoc --version` 3.15
+    (+server +lua), markdown→HTML works; qpdf/pdftotext still ok.
+  - Subagent report: `.work/subagent-ghc/REPORT.md`; GHC-cross toolchain in
+    `.work/subagent-ghc/ghc-cross` (~3.6GB), source/cabal logs there too.
 
 ## Current app/toolchains repo state
 
