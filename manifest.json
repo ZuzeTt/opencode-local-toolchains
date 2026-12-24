@@ -652,10 +652,10 @@
       "id": "go-tools",
       "title": "Go 1.27.5 toolchain (go, gofmt, gh, shfmt, delve)",
       "description": "Go 1.27.5 compiler/stdlib for Android arm64, plus gh 2.108.0, shfmt 3.15.0 and delve 1.28.0.",
-      "version": "1.0",
-      "size": 84333883,
-      "sha256": "d3a03aafd5648570c7bc47bd0c2ad1d7f209fddd271eed2ecd35eaeacf6679c2",
-      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/go-tools-1.0-arm64.zip",
+      "version": "1.1",
+      "size": 84334370,
+      "sha256": "0e81d9b5045282d0f7f4abef36ad69fe13548f481e0db4117668a308aa29dfaf",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/go-tools-1.1-arm64.zip",
       "license": "BSD-3-Clause / MIT (see notices)",
       "requires": [
         "clang"
@@ -663,16 +663,18 @@
       "commands": [
         {
           "name": "go",
-          "binary": "go/bin/go",
-          "type": "dynamic",
+          "binary": "bin/go-wrapper",
+          "type": "script",
           "env": {
             "GOROOT": "@PACK@/go",
             "GOTOOLCHAIN": "local",
             "CC": "@BIN@/cc",
             "CXX": "@BIN@/c++",
             "AR": "@BIN@/llvm-ar",
-            "CGO_ENABLED": "1"
-          }
+            "CGO_ENABLED": "1",
+            "PKG_CONFIG": "@BIN@/pkg-config"
+          },
+          "interpreter": "bash"
         },
         {
           "name": "gofmt",

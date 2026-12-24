@@ -40,6 +40,24 @@ for t in gh shfmt dlv; do
   chmod 755 "$PACK/bin/$t"
 done
 
+cat > "$PACK/bin/go-wrapper" <<'EOF'
+#!/bin/sh
+# Runs the Go toolchain via the in-process loader (`oc-run`) and makes `go` invoke its
+# pkg/tool binaries (compile/link/asm/cgo/...) through oc-run too: Android W^X forbids
+# executing app-private ELF files directly. `-exec` lets `go run`/`go test` launch built
+# binaries through oc-run as well.
+PACK="@PACK@"
+BIN="@BIN@"
+case " $GOFLAGS " in
+  *" -toolexec="*) ;; *) export GOFLAGS="${GOFLAGS:+$GOFLAGS }-toolexec=$BIN/oc-run" ;;
+esac
+case " $GOFLAGS " in
+  *" -exec="*) ;; *) export GOFLAGS="${GOFLAGS:+$GOFLAGS }-exec=$BIN/oc-run" ;;
+esac
+exec "$BIN/oc-run" "$PACK/go/bin/go" "$@"
+EOF
+chmod 755 "$PACK/bin/go-wrapper"
+
 cp -L "$GO/LICENSE" "$PACK/notices/Go-LICENSE" 2>/dev/null || true
 cp -L "$WORK/src/go-tools-src/cli/LICENSE" "$PACK/notices/gh-LICENSE" 2>/dev/null || true
 cp -L "$WORK/src/go-tools-src/sh/LICENSE" "$PACK/notices/shfmt-LICENSE" 2>/dev/null || true
