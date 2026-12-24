@@ -1,0 +1,14 @@
+--- a/src/cmd/go/internal/vet/vetflag.go
++++ b/src/cmd/go/internal/vet/vetflag.go
+@@ -94,6 +94,11 @@ func toolFlags(cmd *base.Command, args []string) (passToTool, packageNames []str
+ 	// Query the tool for its flags.
+ 	out := new(bytes.Buffer)
+ 	toolcmd := exec.Command(tool, "-flags")
++	// OpenCode Local: app-private Go tools cannot be exec'd directly on Android; the go wrapper
++	// exports an oc-run executable wrapper for direct tool invocations such as the -flags probe.
++	if w := os.Getenv("OC_GO_EXEC_WRAPPER"); w != "" {
++		toolcmd = exec.Command(w, tool, "-flags")
++	}
+ 	toolcmd.Stdout = out
+ 	if err := toolcmd.Run(); err != nil {
+ 		fmt.Fprintf(os.Stderr, "go: %s -flags failed: %v\n", tool, err)

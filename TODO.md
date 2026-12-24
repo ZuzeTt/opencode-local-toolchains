@@ -118,15 +118,52 @@ cross file), `m4` 1.4.21, `perl` 5.44.0, `autoconf` 2.73, `autoheader`, `autom4t
 - Next: maybe add `scripts/build-build-tools.sh` for reproducibility (build commands recorded
   above; `package-build-tools.sh` committed).
 
-### 3. `go-tools` — TODO
-- `go`: full Go toolchain for Android arm64 (Go source bootstrap; host Go 1.27.5 at `/usr/bin/go`;
-  Termux patches may be needed). Verify `go build`/`go run` on phone; CGO optional.
-- `gh` (GitHub CLI), `shfmt`, `delve` (dlv): cross-compile Go binaries for Android arm64
-  (`GOOS=android GOARCH=arm64 CGO_ENABLED=0` or verify); `-trimpath -ldflags="-s -w"`.
-- `shfmt` belongs here or `shell-tools`; `delve` debugger can also be listed in debug tools but
-  do it here with Go.
-- Analyze whether `go` needs `GOROOT`/`GOPATH` env in manifest config
-  (`GOROOT=@PACK@/go`, `GOPATH` under HOME, `CGO_ENABLED`).
+### 3. `go-tools` — DONE (published `1.2`, asset `go-tools-1.2-arm64.zip`)
+Commands (6): `go` 1.27.5 (wrapper), `gofmt`, `gh` 2.108.0, `shfmt` 3.15.0, `dlv` 1.28.0,
+`delve` (alias of dlv). Requires `clang`.
+- **Go toolchain:** cross-built from `go1.27.5.src.tar.gz` (SHA-256
+  `72b8bac669666b1a72706f0703babf8936f316183afd4cdc479adb2a59b34779`) using host Go 1.27.5
+  bootstrap `/usr/lib/go`:
+  `cd src && GOOS=android GOARCH=arm64 CGO_ENABLED=1 CC=.../aarch64-linux-android33-clang
+   CXX=...-clang++ CC_FOR_TARGET=... CXX_FOR_TARGET=... GO_LDFLAGS="-extldflags=-pie"
+   GO_LDSO=/system/bin/linker64 GOROOT_BOOTSTRAP=/usr/lib/go GOROOT_FINAL=/opt/oc/go PKG_CONFIG=
+   ./make.bash` (target binaries in `bin/android_arm64/{go,gofmt}` and
+  `pkg/tool/android_arm64/*`; GOROOT copied to pack `go/`, testdata removed, debug stripped).
+- Go source patches (`patches/go/`): Termux `fix-android-netlink.diff` (copied
+  `syscall/netlink_linux.go`->`netlink_android.go`, `net/interface_linux.go`->`interface_android.go`;
+  falls back to RTM_GETADDR/ioctls because Android 11+ denies netlink bind), `remove-pidfd.diff`
+  (avoid pidfd SIGSYS on Android), and our `0003-vet-oc-run-wrapper.patch` (`go vet`/`go fix`'s
+  `-flags` probe honors `OC_GO_EXEC_WRAPPER` because it otherwise execs `pkg/tool/.../vet`
+  directly). `remove-futex_time64.diff` is 32-bit only and not needed.
+- `gh` (`cli/cli` v2.108.0), `shfmt` (`mvdan/sh` v3.15.0), `dlv` (`go-delve/delve` v1.28.0)
+  cross-compiled with host Go: `GOOS=android GOARCH=arm64 CGO_ENABLED=0 go build -trimpath
+  -ldflags="-s -w"`.
+- **Loader Go PIE support (app .24):** Go Android binaries are ET_DYN PIEs with PT_INTERP and
+  no C `main`; their entry is Go's `_rt0_arm64_android` which reads argc/argv/envp/auxv from SP.
+  `tool_loader.c` detects Go ELF by section name `.gopclntab`/`.note.go.buildid`, loads via
+  `android_dlopen_ext` (relocations), reads e_entry/phdrs from file (first LOAD starts at vaddr
+  0x10000 so ELF header is not at load bias), builds a Linux-style initial stack **inside the
+  current pthread stack** (local 64 KiB stack frame, not mmap: runtime/cgo validates
+  `pthread_getattr_np` bounds against `g0.stackhi`; an mmap stack caused
+  `runtime/cgo: bad stack bounds` for cgo/net binaries), and jumps to entry. Works for both
+  CGO_ENABLED=0 and cgo binaries (TLS via bionic `x_cgo_inittls`); auto-detected in `oc-run`.
+- **`go` wrapper (`bin/go-wrapper`, interpreter bash):** Android W^X forbids `go` from exec'ing
+  its `pkg/tool/android_arm64/{compile,link,asm,cgo,vet,...}` directly. Wrapper sets
+  `GOFLAGS` additions `-toolexec=@BIN@/oc-run -exec=@BIN@/oc-run` (unless user already set them),
+  exports `OC_GO_EXEC_WRAPPER=@BIN@/oc-run`, and intercepts `go tool <name>` to invoke
+  `oc-run pack/go/pkg/tool/android_arm64/<name>`. Manifest env for `go`: `GOROOT=@PACK@/go`,
+  `GOTOOLCHAIN=local`, `CC=@BIN@/cc`, `CXX=@BIN@/c++`, `AR=@BIN@/llvm-ar`, `CGO_ENABLED=1`,
+  `PKG_CONFIG=@BIN@/pkg-config`.
+- Asset: `go-tools-1.2-arm64.zip`, 84,334,681 bytes, SHA-256
+  `39f76cc034c6cb1e18054407b476eb7e9e2f45b97ee930459c39c1f9021702ce` (pack ~280MB unpacked:
+  Go toolchain + sources; requires clang). Earlier 1.0/1.1 in release history.
+- Verified on phone (debug app, clean install 1.2 via MCP): `go version` -> go1.27.5 android/arm64;
+  `gofmt`, `gh version 2.108.0`, `shfmt v3.15.0`, `dlv version 1.28.0`; `go build` simple program
+  + `oc-run ./hello` -> "hello from go"; `go run .` works; cgo build (`CC` wrapper) + `oc-run`
+  prints C + Go output; `net.LookupHost("example.com")` returns 4 addresses (cgo DNS);
+  `go test ./...` ok; `go vet ./...` ok (after patch 0003); `go tool compile -V` works.
+  Note `go tool nm` not present in Go 1.27 target tool dir; `dlv exec ./prog` may be blocked by
+  W^X on app-storage binaries.
 
 ### 4. `debug-tools` — TODO
 - `lldb`, `lldb-server`: build from existing LLVM 23.1.8 source (`.work/src/llvm-project-23.1.8.src/lldb`)
@@ -215,7 +252,7 @@ cross file), `m4` 1.4.21, `perl` 5.44.0, `autoconf` 2.73, `autoheader`, `autom4t
   - Patch list in `scripts/build-rust.sh` now includes 0016 and 0017.
 
 ## Next immediate steps for next session
-1. Start `build-tools` pack (cmake/ninja first; meson; perl+m4+autoconf+automake+libtool).
+1. Start `debug-tools` pack (cmake/ninja first; meson; perl+m4+autoconf+automake+libtool).
    CPU is free; use `-j6`.
 2. Then `go-tools`, `debug-tools`, `media-tools`, `doc-tools`, `shell-tools`; for pandoc/shellcheck
    build GHC cross first (or as dedicated stage).
