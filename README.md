@@ -7,17 +7,30 @@ from app-private storage without `execve` (Android W^X).
 
 ## Packs
 
-- **Clang/LLVM 23.1.8 + LLD** (`clang`) — self-built C/C++ compiler + linker for Android arm64
-  (LLVM/Clang/LLD built with **ThinLTO**), loaded in-process; downloads as a zip, verifies
-  SHA-256, installs into private app storage.
+- **Clang/LLVM 23.1.8 + LLD** (`clang` 23.1.8-3) — self-built C/C++ compiler + linker for
+  Android arm64 (LLVM/Clang/LLD built with **ThinLTO**), loaded in-process; downloads as a zip,
+  verifies SHA-256, installs into private app storage.
   Provides `clang`, `clang++`, `cc`, `c++`, `gcc`, `g++`, `ld.lld`, LLVM binutils, plus
   `aarch64-linux-android33-clang(++)`, `aarch64-linux-android-clang(++)`, `ar`/`ranlib` and
   triple-prefixed aliases for build systems such as `cc-rs`.
-- **GCC-compatible C/C++ driver** (`gcc`) — tiny metadata pack providing `gcc`, `g++`,
-  `gcc-ar`, `gcc-ranlib` backed by the Clang/LLVM pack in GCC driver mode; requires and
+  Since `23.1.8-3` the compiler commands go through `bin/oc-clang-wrapper.sh`:
+  - default target `aarch64-linux-android37` (NDK 30 API 36 headers/stubs mapped to API 37
+    sysroot; old API 33 libs kept for explicit `--target=...android33`);
+  - auto force-includes and links `compat/lib/liboc_compat.a` + `compat/include/oc_compat.h`
+    (pthread cancellation stubs returning `ENOSYS`, `program_invocation_name` /
+    `program_invocation_short_name`, `gnu_get_libc_version("2.39")`);
+  - glibc-only `-lrt`, `-lpthread`, `-lutil`, `-lcrypt`, `-lnsl`, `-lsocket`, `-lresolv` resolve
+    via `INPUT(-lc)` linker scripts in the sysroot (no nonexistent DT_NEEDED);
+  - `-static` / `-static-pie` / `-Wl,-Bstatic` are translated to dynamic linking with a warning
+    (bionic static libc is not shipped);
+  - unified `TMPDIR`/`HOME`/`PATH`/`LANG=C.UTF-8`/`LC_ALL=C.UTF-8`; `/tmp`, `/bin`, `/usr/bin`
+    paths are mapped by `libtool_loader.so` to the app temp/bin dirs, `/system/bin`, and
+    `local-opencode/bin`; `clang /tmp/x.c` works.
+- **GCC-compatible C/C++ driver** (`gcc` 1.1) — tiny metadata pack providing `gcc`, `g++`,
+  `gcc-ar`, `gcc-ranlib` through the Clang wrapper in GCC driver mode; requires and
   auto-installs `clang`. This is GCC-compatible driver behavior, not GNU GCC: GNU GCC spawns
   `cc1`/`as`/`ld` via `execve`, which Android W^X blocks for app-private binaries. Packaged by
-  `scripts/package-gcc-compat.sh` as `dist/gcc-1.0-arm64.zip`.
+  `scripts/package-gcc-compat.sh` as `dist/gcc-1.1-arm64.zip`.
 - **Rust 1.100.1** (`rust`) — self-built `rustc`, `cargo` and the standard library for Android
   arm64 (host = target `aarch64-linux-android`, **ThinLTO** for Rust) from the Rust 1.100.1 source
   tarball with Termux Android patches, linked against the self-built LLVM 23. **Requires the

@@ -387,4 +387,28 @@ Commands: `ffmpeg`, `ffprobe` 9.1; `tesseract` 5.5.6; ImageMagick 7.1.2-38 alias
   `cddf641eed30eb1d75048f14559b553472dcdf4f6c6bf1f960c75b550e724898`, requires `clang`):
   provides `gcc`, `g++`, `gcc-ar`, `gcc-ranlib` in GCC driver mode via Clang; packaged by
   `scripts/package-gcc-compat.sh`. Not GNU GCC (GNU cc1/as/ld subprocesses need execve).
+## 2026-12-25 follow-up: loader TLS/path shim + clang compat (pack 23.1.8-3)
+
+- `libtool_loader.so`:
+  - `oc-run`/`oc-runner` now execute dynamic PIE programs in a child `/system/bin/linker64`
+    using a memfd copy (argv0 basename preserved via short-lived TMPDIR symlink). This fixes
+    local-exec TLS (`.tdata` now initializes: `static __thread int x=42` prints 42, not garbage);
+    static/ET_EXEC and Go binaries keep their existing paths.
+  - libc path shim (`open/openat/stat/access/fopen/opendir/unlink/mkdir/rename` + fortified
+    variants) maps `/tmp`→`$TMPDIR`, `/bin`→`/system/bin`, `/usr/bin`→`local-opencode/bin`;
+    defaults `TMPDIR/HOME/LANG/LC_ALL` when unset.
+- Clang pack 23.1.8-3: default target android37; sysroot headers/API36 libs from NDK 30;
+  `compat/clang/{oc_compat.h,oc_compat.c}` + wrapper (`oc-clang-wrapper.sh`) force-include/link
+  pthread cancel stubs, program_invocation globals, gnu_get_libc_version, -lrt/-lpthread/... link
+  scripts, and translate `-static` to dynamic with warning.
+- GCC pack 1.1 points gcc/g++ at the wrapper; requires clang.
+- Verified on phone shell (same loader+pack): clang/gcc default target android37; `clang
+  /tmp/oc-tmp.c -o /tmp/oc-tmp` via path shim; `oc-run` TLS test prints x=42 y=7; compat test
+  links `-lrt -lpthread -lutil -lcrypt -lnsl -lsocket -lresolv`, pthread cancel returns ENOSYS,
+  program_invocation/short_name/gnu_get_libc_version/strlcpy/strlcat/malloc_usable_size/
+  mallinfo2/backtrace work; C++ works; `-static` warning + dynamic run.
+- Remaining known limit: direct `execve` of scripts/binaries in app-private workspace by build
+  systems is still blocked by Android W^X (`./mkreleasehdr.sh`, `./conftest`); use build-system
+  cross settings/`oc-run`/`bash script` explicitly. Shebang path lookups via open/stat are mapped,
+  but kernel execve of app-private files is not.
 
