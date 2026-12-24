@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "packs": [
+    {
+      "id": "clang",
+      "title": "Clang/LLVM 23.1.8 + LLD",
+      "description": "Self-built C/C++ compiler and linker for Android arm64. Provides clang, clang++, cc, c++, gcc, g++, ld.lld and LLVM binutils; builds Android API 33+ arm64 binaries. Built from LLVM 23.1.8 source with NDK r28c.",
+      "version": "23.1.8-1",
+      "size": 64142328,
+      "sha256": "14573f143da0c49e60c695141413358ec37484994c3f534cba9cb990f460adf0",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/clang-23.1.8-arm64.zip",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "commands": [
+        {
+          "name": "clang",
+          "binary": "bin/clang",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so",
+            "lib/libclang-cpp.so"
+          ],
+          "args": [
+            "-resource-dir=@PACK@/lib/clang/23",
+            "--sysroot=@PACK@/sysroot",
+            "--target=aarch64-linux-android33",
+            "-fintegrated-cc1"
+          ]
+        },
+        {
+          "name": "clang++",
+          "binary": "bin/clang",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so",
+            "lib/libclang-cpp.so"
+          ],
+          "args": [
+            "-resource-dir=@PACK@/lib/clang/23",
+            "--sysroot=@PACK@/sysroot",
+            "--target=aarch64-linux-android33",
+            "-fintegrated-cc1"
+          ]
+        },
+        {
+          "name": "cc",
+          "binary": "bin/clang",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so",
+            "lib/libclang-cpp.so"
+          ],
+          "args": [
+            "-resource-dir=@PACK@/lib/clang/23",
+            "--sysroot=@PACK@/sysroot",
+            "--target=aarch64-linux-android33",
+            "-fintegrated-cc1"
+          ]
+        },
+        {
+          "name": "c++",
+          "binary": "bin/clang",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so",
+            "lib/libclang-cpp.so"
+          ],
+          "args": [
+            "-resource-dir=@PACK@/lib/clang/23",
+            "--sysroot=@PACK@/sysroot",
+            "--target=aarch64-linux-android33",
+            "-fintegrated-cc1"
+          ]
+        },
+        {
+          "name": "gcc",
+          "binary": "bin/clang",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so",
+            "lib/libclang-cpp.so"
+          ],
+          "args": [
+            "-resource-dir=@PACK@/lib/clang/23",
+            "--sysroot=@PACK@/sysroot",
+            "--target=aarch64-linux-android33",
+            "-fintegrated-cc1",
+            "--driver-mode=gcc"
+          ]
+        },
+        {
+          "name": "g++",
+          "binary": "bin/clang",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so",
+            "lib/libclang-cpp.so"
+          ],
+          "args": [
+            "-resource-dir=@PACK@/lib/clang/23",
+            "--sysroot=@PACK@/sysroot",
+            "--target=aarch64-linux-android33",
+            "-fintegrated-cc1",
+            "--driver-mode=g++"
+          ]
+        },
+        {
+          "name": "ld.lld",
+          "binary": "bin/lld",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "llvm-ar",
+          "binary": "bin/llvm-ar",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "llvm-nm",
+          "binary": "bin/llvm-nm",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "llvm-objcopy",
+          "binary": "bin/llvm-objcopy",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "llvm-ranlib",
+          "binary": "bin/llvm-ranlib",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "llvm-readelf",
+          "binary": "bin/llvm-readelf",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "llvm-strip",
+          "binary": "bin/llvm-strip",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        }
+      ]
+    }
+  ]
+}

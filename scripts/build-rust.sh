@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# Self-builds the Rust 1.100.1 compiler + cargo + std for Android arm64 (host = target =
+# aarch64-linux-android) using the host x86_64 Rust as stage0, external self-built LLVM 23 from
+# build-llvm, and NDK r28c clang/lld for linking. Termux's Android build patches are applied.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+WORK="${TOOLCHAIN_WORK:-$ROOT/.work}"
+SRC="$WORK/src/rustc-1.100.1-src"
+NDK="${ANDROID_NDK_HOME:-/mnt/disk_sdb3/Android-Studio/Sdk/ndk/28.2.13676358}"
+LLVM_PREFIX="$WORK/prefix/llvm"
+HOST_LLVM_CONFIG=/usr/lib/llvm/23/bin/llvm-config
+STAGE0_RUSTC="${STAGE0_RUSTC:-/opt/rust-bin-1.100.0/bin/rustc}"
+STAGE0_CARGO="${STAGE0_CARGO:-/opt/rust-bin-1.100.0/bin/cargo}"
+JOBS="${JOBS:-4}"
+PKG_PREFIX=/data/user/0/ai.opencode.mobilecode.local/files/toolchains/packs/rust
+
+if [ ! -d "$SRC" ]; then
+  mkdir -p "$WORK/src"
+  tar -xf "$WORK/dl/rustc-1.100.1-src.tar.xz" -C "$WORK/src"
+fi
+if [ ! -f "$SRC/.oc-patched" ]; then
+  echo "==> applying Android patches to Rust source"
+  sed 's|@TERMUX_PKG_API_LEVEL@|33|g' "$ROOT/patches/rust/0001-set-TERMUX_PKG_API_LEVEL.diff" | (cd "$SRC" && patch -p1 --forward --batch)
+  for p in 0002-no-signal_handler.patch 0003-link-with-libc++_shared.patch 0005-define-fn-backtrace-getauxval.patch 0007-use-emulated-tls-on-android.patch 0008-cross-compile-error_index_generator.patch 0009-always-export-emutls.patch force-allow-edit-vendor.diff; do
+    (cd "$SRC" && patch -p1 --forward --batch < "$ROOT/patches/rust/$p")
+  done
+  sed "s|@TERMUX_PREFIX@|/data/user/0/ai.opencode.mobilecode.local/files/local-opencode/tmp|g" "$ROOT/patches/rust/0004-set-TMPDIR.patch" | (cd "$SRC" && patch -p1 --forward --batch)
+  touch "$SRC/.oc-patched"
+fi
+
+# Prepare our self-built target LLVM prefix for bootstrap's external LLVM config. The wrapper is an
+# x86_64 host script that reports target paths (bootstrap runs llvm-config on the build machine).
+echo "==> preparing target LLVM prefix"
+( cd "$WORK/build-llvm" && ninja -j"$JOBS" install-llvm-headers >/dev/null )
+mkdir -p "$LLVM_PREFIX/lib" "$LLVM_PREFIX/bin"
+cp -L "$WORK/build-llvm/lib"/libLLVM.so* "$LLVM_PREFIX/lib/" 2>/dev/null || true
+rm -f "$LLVM_PREFIX/lib/libLLVM.so" 2>/dev/null || true
+# Find the actual versioned shared library and create the unversioned name for -lLLVM.
+LLVM_REAL="$(ls "$LLVM_PREFIX/lib"/libLLVM.so.* 2>/dev/null | head -1 || true)"
+if [ -n "$LLVM_REAL" ]; then ln -sf "$(basename "$LLVM_REAL")" "$LLVM_PREFIX/lib/libLLVM.so"; fi
+cat > "$LLVM_PREFIX/bin/llvm-config" <<WRAP
+#!/bin/sh
+PREFIX="$LLVM_PREFIX"
+HOST="$HOST_LLVM_CONFIG"
+for a in "\$@"; do
+  case "\$a" in
+    --libs) echo "-L\$PREFIX/lib -lLLVM"; exit 0;;
+    --ldflags) echo "-L\$PREFIX/lib"; exit 0;;
+    --cflags|--cxxflags|--cppflags) echo "-I\$PREFIX/include"; exit 0;;
+    --includedir) echo "\$PREFIX/include"; exit 0;;
+    --libdir) echo "\$PREFIX/lib"; exit 0;;
+    --bindir) echo "\$PREFIX/bin"; exit 0;;
+  esac
+done
+exec "\$HOST" "\$@"
+WRAP
+chmod +x "$LLVM_PREFIX/bin/llvm-config"
+
+mkdir -p "$WORK/prefix/rust"
+cat > "$SRC/bootstrap.toml" <<TOML
+change-id = 140732
+profile = "dist"
+
+[llvm]
+download-ci-llvm = false
+link-shared = true
+
+[build]
+host = ["aarch64-linux-android"]
+target = ["aarch64-linux-android"]
+rustc = "$STAGE0_RUSTC"
+cargo = "$STAGE0_CARGO"
+python = "python3"
+extended = true
+tools = ["cargo"]
+sanitizers = false
+android-ndk = "$NDK"
+
+[install]
+prefix = "$WORK/prefix/rust"
+sysconfdir = "etc"
+docdir = "share/doc/rust"
+
+[rust]
+optimize = true
+debug = false
+codegen-units = 0
+jemalloc = false
+channel = "stable"
+rpath = false
+lld = false
+
+[target.x86_64-unknown-linux-gnu]
+llvm-config = "$HOST_LLVM_CONFIG"
+rpath = true
+
+[target.aarch64-linux-android]
+llvm-config = "$LLVM_PREFIX/bin/llvm-config"
+profiler = false
+
+[dist]
+src-tarball = false
+compression-formats = ["gz"]
+TOML
+
+export PATH="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH"
+echo "==> building Rust (stage 2, host=target=aarch64-linux-android)"
+cd "$SRC"
+./x.py install --stage 2 -j "$JOBS" > "$WORK/rust-build.log" 2>&1 || { tail -80 "$WORK/rust-build.log"; exit 1; }
+echo "==> Rust installed to $WORK/prefix/rust"
+ls -lh "$WORK/prefix/rust/bin"
