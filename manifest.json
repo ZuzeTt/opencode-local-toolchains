@@ -647,6 +647,63 @@
           "interpreter": "bash"
         }
       ]
+    },
+    {
+      "id": "go-tools",
+      "title": "Go 1.27.5 toolchain (go, gofmt, gh, shfmt, delve)",
+      "description": "Go 1.27.5 compiler/stdlib for Android arm64, plus gh 2.108.0, shfmt 3.15.0 and delve 1.28.0.",
+      "version": "1.0",
+      "size": 84333883,
+      "sha256": "d3a03aafd5648570c7bc47bd0c2ad1d7f209fddd271eed2ecd35eaeacf6679c2",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/go-tools-1.0-arm64.zip",
+      "license": "BSD-3-Clause / MIT (see notices)",
+      "requires": [
+        "clang"
+      ],
+      "commands": [
+        {
+          "name": "go",
+          "binary": "go/bin/go",
+          "type": "dynamic",
+          "env": {
+            "GOROOT": "@PACK@/go",
+            "GOTOOLCHAIN": "local",
+            "CC": "@BIN@/cc",
+            "CXX": "@BIN@/c++",
+            "AR": "@BIN@/llvm-ar",
+            "CGO_ENABLED": "1"
+          }
+        },
+        {
+          "name": "gofmt",
+          "binary": "go/bin/gofmt",
+          "type": "dynamic",
+          "env": {
+            "GOROOT": "@PACK@/go",
+            "GOTOOLCHAIN": "local"
+          }
+        },
+        {
+          "name": "gh",
+          "binary": "bin/gh",
+          "type": "dynamic"
+        },
+        {
+          "name": "shfmt",
+          "binary": "bin/shfmt",
+          "type": "dynamic"
+        },
+        {
+          "name": "dlv",
+          "binary": "bin/dlv",
+          "type": "dynamic"
+        },
+        {
+          "name": "delve",
+          "binary": "bin/dlv",
+          "type": "dynamic"
+        }
+      ]
     }
   ]
 }
