@@ -872,6 +872,78 @@
           }
         }
       ]
+    },
+    {
+      "id": "doc-tools",
+      "title": "Document tools (qpdf 12.4.4, poppler-utils 26.12.0)",
+      "description": "qpdf and poppler-utils (pdftotext, pdftoppm, pdfinfo, pdffonts, pdfimages, ...).",
+      "version": "1.0",
+      "size": 17369190,
+      "sha256": "701cc1d120936595273ec2ef9bd5a5fd71a10ab54efad993537318823010664b",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/doc-tools-1.0-arm64.zip",
+      "license": "Apache-2.0 / GPL-2.0-or-later (see notices)",
+      "commands": [
+        {
+          "name": "qpdf",
+          "binary": "bin/qpdf",
+          "type": "dynamic"
+        },
+        {
+          "name": "pdfattach",
+          "binary": "bin/pdfattach",
+          "type": "dynamic"
+        },
+        {
+          "name": "pdfdetach",
+          "binary": "bin/pdfdetach",
+          "type": "dynamic"
+        },
+        {
+          "name": "pdffonts",
+          "binary": "bin/pdffonts",
+          "type": "dynamic"
+        },
+        {
+          "name": "pdfimages",
+          "binary": "bin/pdfimages",
+          "type": "dynamic"
+        },
+        {
+          "name": "pdfinfo",
+          "binary": "bin/pdfinfo",
+          "type": "dynamic"
+        },
+        {
+          "name": "pdfseparate",
+          "binary": "bin/pdfseparate",
+          "type": "dynamic"
+        },
+        {
+          "name": "pdftohtml",
+          "binary": "bin/pdftohtml",
+          "type": "dynamic"
+        },
+        {
+          "name": "pdftoppm",
+          "binary": "bin/pdftoppm",
+          "type": "dynamic"
+        },
+        {
+          "name": "pdftops",
+          "binary": "bin/pdftops",
+          "type": "dynamic"
+        },
+        {
+          "name": "pdftotext",
+          "binary": "bin/pdftotext",
+          "type": "dynamic"
+        },
+        {
+          "name": "pdfunite",
+          "binary": "bin/pdfunite",
+          "type": "dynamic"
+        }
+      ]
     }
   ]
 }
