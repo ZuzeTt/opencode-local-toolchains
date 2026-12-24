@@ -1,0 +1,13 @@
+--- a/vendor/openssl-src-300.6.1+3.6.3/src/lib.rs
++++ b/vendor/openssl-src-300.6.1+3.6.3/src/lib.rs
+@@ -279,7 +279,9 @@
+         // On Android it looks like not passing no-stdio may cause a build
+         // failure (#13), but most other platforms need it for things like
+         // loading system certificates so only disable it on Android.
+-        if target.contains("android") {
++        // OpenCode Local: keep stdio on Android so cargo's bundled OpenSSL can load CA files
++        // (X509_STORE_load_file) and fetch crates over HTTPS; NDK r28c bionic supports stdio.
++        if target.contains("android") && false {
+             configure.arg("no-stdio");
+         }
+ 

@@ -21,10 +21,12 @@ fi
 if [ ! -f "$SRC/.oc-patched" ]; then
   echo "==> applying Android patches to Rust source"
   sed 's|@TERMUX_PKG_API_LEVEL@|33|g' "$ROOT/patches/rust/0001-set-TERMUX_PKG_API_LEVEL.diff" | (cd "$SRC" && patch -p1 --forward --batch)
-  for p in 0002-no-signal_handler.patch 0003-link-with-libc++_shared.patch 0005-define-fn-backtrace-getauxval.patch 0007-use-emulated-tls-on-android.patch 0008-cross-compile-error_index_generator.patch 0009-always-export-emutls.patch 0011-allow-unused-crate-deps.patch 0012-target-llvm-config.patch 0013-rust-sysroot-env.patch 0014-cargo-host-runner.patch force-allow-edit-vendor.diff; do
+  for p in 0002-no-signal_handler.patch 0003-link-with-libc++_shared.patch 0005-define-fn-backtrace-getauxval.patch 0007-use-emulated-tls-on-android.patch 0008-cross-compile-error_index_generator.patch 0009-always-export-emutls.patch 0011-allow-unused-crate-deps.patch 0012-target-llvm-config.patch 0013-rust-sysroot-env.patch 0014-cargo-host-runner.patch 0015-openssl-src-android-stdio.patch force-allow-edit-vendor.diff; do
     (cd "$SRC" && patch -p1 --forward --batch < "$ROOT/patches/rust/$p")
   done
   sed "s|@TERMUX_PREFIX@|/data/user/0/ai.opencode.mobilecode.local/files/local-opencode/tmp|g" "$ROOT/patches/rust/0004-set-TMPDIR.patch" | (cd "$SRC" && patch -p1 --forward --batch)
+  # Patches under vendor/ must also refresh Cargo's vendored checksum manifest.
+  python3 -c 'import hashlib,json,sys; base=sys.argv[1]; rel="src/lib.rs"; p=base+"/.cargo-checksum.json"; d=json.load(open(p)); d["files"][rel]=hashlib.sha256(open(base+"/"+rel,"rb").read()).hexdigest(); open(p,"w").write(json.dumps(d))' "$SRC/vendor/openssl-src-300.6.1+3.6.3"
   touch "$SRC/.oc-patched"
 fi
 
