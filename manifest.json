@@ -418,6 +418,165 @@
           }
         }
       ]
+    },
+    {
+      "id": "build-tools",
+      "title": "Build tools (CMake 4.5.2, Ninja 1.13.2, Meson 1.13.0, Autotools)",
+      "description": "CMake, Ninja, Meson, m4, Perl, Autoconf, Automake and Libtool for Android arm64.",
+      "version": "1.0",
+      "size": 21611438,
+      "sha256": "f7c6215b229bc39e98482e791d375d32598fda27f19db76dba9e4f10549bd5da",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/build-tools-1.0-arm64.zip",
+      "license": "Various (GPL/BSD/Apache/MIT; see pack notices)",
+      "commands": [
+        {
+          "name": "cmake",
+          "binary": "bin/cmake",
+          "type": "dynamic",
+          "env": {
+            "OC_CMAKE_ROOT": "@PACK@/share/cmake-4.5",
+            "OC_CMAKE_COMMAND": "@BIN@/cmake"
+          }
+        },
+        {
+          "name": "ninja",
+          "binary": "bin/ninja",
+          "type": "dynamic"
+        },
+        {
+          "name": "m4",
+          "binary": "bin/m4",
+          "type": "dynamic"
+        },
+        {
+          "name": "meson",
+          "binary": "meson/meson.py",
+          "type": "script",
+          "interpreter": "python3"
+        },
+        {
+          "name": "perl",
+          "binary": "perl/bin/perl",
+          "type": "dynamic",
+          "preloads": [
+            "perl/lib/perl5/5.44.0/aarch64-android/CORE/libperl.so"
+          ],
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android"
+          }
+        },
+        {
+          "name": "autoconf",
+          "binary": "autotools/bin/autoconf",
+          "type": "script",
+          "interpreter": "perl",
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android"
+          }
+        },
+        {
+          "name": "autoheader",
+          "binary": "autotools/bin/autoheader",
+          "type": "script",
+          "interpreter": "perl",
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android"
+          }
+        },
+        {
+          "name": "autom4te",
+          "binary": "autotools/bin/autom4te",
+          "type": "script",
+          "interpreter": "perl",
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android"
+          }
+        },
+        {
+          "name": "autoreconf",
+          "binary": "autotools/bin/autoreconf",
+          "type": "script",
+          "interpreter": "perl",
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android"
+          }
+        },
+        {
+          "name": "autoscan",
+          "binary": "autotools/bin/autoscan",
+          "type": "script",
+          "interpreter": "perl",
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android"
+          }
+        },
+        {
+          "name": "autoupdate",
+          "binary": "autotools/bin/autoupdate",
+          "type": "script",
+          "interpreter": "perl",
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android"
+          }
+        },
+        {
+          "name": "ifnames",
+          "binary": "autotools/bin/ifnames",
+          "type": "script",
+          "interpreter": "perl",
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android"
+          }
+        },
+        {
+          "name": "automake",
+          "binary": "autotools/bin/automake",
+          "type": "script",
+          "interpreter": "perl",
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android"
+          }
+        },
+        {
+          "name": "automake-1.20",
+          "binary": "autotools/bin/automake-1.20",
+          "type": "script",
+          "interpreter": "perl",
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android"
+          }
+        },
+        {
+          "name": "aclocal",
+          "binary": "autotools/bin/aclocal",
+          "type": "script",
+          "interpreter": "perl",
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android"
+          }
+        },
+        {
+          "name": "aclocal-1.20",
+          "binary": "autotools/bin/aclocal-1.20",
+          "type": "script",
+          "interpreter": "perl",
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android"
+          }
+        },
+        {
+          "name": "libtoolize",
+          "binary": "autotools/bin/libtoolize",
+          "type": "script",
+          "interpreter": "bash"
+        },
+        {
+          "name": "libtool",
+          "binary": "autotools/bin/libtool",
+          "type": "script",
+          "interpreter": "bash"
+        }
+      ]
     }
   ]
 }
