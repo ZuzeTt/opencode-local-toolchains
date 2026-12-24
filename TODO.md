@@ -45,19 +45,78 @@ Requires: `rust` (which requires `clang`).
   unverified (may need rust-analyzer config to point at PATH/sysroot).
 - Toolchains repo commits: `da21c3a`, `5384d58`, `8477ce6` (latest manifest).
 
-### 2. `build-tools` — TODO (next)
-- `cmake`: cross-build CMake for Android arm64 (NDK clang, `-O3`/ThinLTO); check static/dynamic
-  with only bionic libs. Host cmake 4.5.2 available.
-- `ninja`: small C++ NDK clang ThinLTO build.
-- `meson`: pure Python. Options: vendor wheel/source into standalone Python (`files/local-opencode/python`)
-  + command wrapper. Tool loader only runs ELF, so `meson` command needs a launcher (python CLI
-  dispatch or tiny ELF wrapper) — note scripts in app data cannot be exec'd directly under W^X.
-- `autoconf`, `automake`: need **Perl** + **m4** (+ shell) on device; build Perl 5 (cross), m4,
-  then package autoconf/automake scripts; likely include `autoreconf`.
-- `libtool` (`libtoolize`): shell + m4 macros; package with autotools; needs bash (exists).
-- Add a `perl`/`m4` dependency in this pack (commands available after install).
-- Likely pack id `build-tools`, version `1-1`, requires none (or `python` not needed for meson if
-  bundled inside pack/wrapper; decide).
+### 2. `build-tools` — DONE (published `1.3`, asset `build-tools-1.3-arm64.zip`)
+Commands (18): `cmake` 4.5.2, `ninja` 1.13.2, `meson` 1.13.0 (wrapper with default
+cross file), `m4` 1.4.21, `perl` 5.44.0, `autoconf` 2.73, `autoheader`, `autom4te`,
+`autoreconf`, `autoscan`, `autoupdate`, `ifnames`, `automake` 1.20, `automake-1.20`,
+`aclocal`, `aclocal-1.20`, `libtoolize` 2.6.2, `libtool`.
+- Source/version: CMake 4.5.2 (`cmake-4.5.2.tar.gz`), Ninja 1.13.2, Meson 1.13.0,
+  m4 1.4.21, Perl 5.44.0 + perl-cross 1.6.5, autoconf 2.73, automake 1.20, libtool 2.6.2.
+- C/C++ builds: NDK r28c clang, `-O3 -DNDEBUG -flto=thin`, lld, strip, 16KB pages
+  (cmake, ninja, m4, perl).
+- **CMake Android fixes** (`patches/cmake/0001-android-build.patch`):
+  - `Utilities/cmlibarchive/libarchive/android_lf.h` stub (header missing from 4.5.2 tarball);
+  - cmzstd `cover.c`: avoid qsort_r on Android bionic (API 33 has no qsort_r);
+  - cmlibuv: build Linux backend sources on Android (`CMAKE_SYSTEM_NAME STREQUAL "Android"`),
+    use `sched_setaffinity` instead of missing `pthread_setaffinity_np`;
+  - `Source/cmSystemTools.cxx`: `OC_CMAKE_ROOT` env sets CMake Modules root and
+    `OC_CMAKE_COMMAND` sets self command (needed because loader's `/proc/self/exe` is loader);
+    disable CMake thread_local on Android — loader maps PIE as shared object and PIE
+    local-exec TLS (`thread_local std::mt19937`, 5001-byte PT_TLS) corrupted bionic thread
+    state, causing jemalloc `pthread_getspecific` pointer corruption / SIGSEGV at Generate.
+    With TLS removed (`PT_TLS.memsz=0`) CMake configure/build works fully.
+  - Manifest cmake env: `OC_CMAKE_ROOT=@PACK@/share/cmake-4.5`,
+    `OC_CMAKE_COMMAND=@BIN@/cmake`, `PREFIX=@PACK@`; pack contains
+    `include/android/api-level.h` (`#define __ANDROID_API__ 33`) because CMake 4.5's host-Android
+    detection reads `$PREFIX/include/android/api-level.h`.
+- Ninja: bootstrapped ARM aarch64 binary (bootstrap tried to run itself and failed after build;
+  binary is complete). NEEDED libc++_shared.so; pack bundles `lib/libc++_shared.so` and manifest
+  preloads it.
+- Perl: cross-built with perl-cross 1.6.5; configure target `aarch64-linux-android`,
+  `-Dosname=android -Duseshrplib -Duseithreads -Dusemultiplicity`, `--with-libs="-ldl -lm"`
+  (important: `--with-libs` value is raw linker flags, not comma names), NDK `llvm-readelf`/
+  `llvm-nm`/`llvm-objdump` env override; build sequential (`make SHELL=/bin/sh`), because -j6
+  raced and some XS modules (Fcntl, File::Glob, B, Hash::Util, Devel::PPPort) were left unbuilt;
+  fixed by building those ext dirs individually + `make install`. Installed `libperl.so` lacked
+  SONAME -> `patchelf --set-soname libperl.so`; binary preloads CORE/libperl.so. Trimmed docs/POD/
+  CORE headers. PERL5LIB env points to `@PACK@/perl/lib/perl5/5.44.0` and
+  `.../aarch64-android`. Binary's compiled-in @INC still has build-host prefix, but PERL5LIB
+  entries are first and all modules resolve.
+- Autoconf/automake/libtool built on host as scripts/m4; staging prefix `/home/.../.work/prefix/
+  build-tools/autotools` replaced by `@PACK@/autotools` in text files at packaging. `/usr/bin/sed`
+  -> `sed`, `/usr/bin/m4` -> `m4`, `/usr/bin/perl` -> `perl`. Manifest env for all Perl autotools
+  scripts sets `AUTOM4TE=autom4te`, `AUTOCONF=autoconf`, `AUTOHEADER=autoheader`,
+  `ACLOCAL=aclocal`, `AUTOMAKE=automake`, `LIBTOOLIZE=libtoolize` (otherwise autoreconf passes
+  absolute pack paths to child scripts, which Android W^X denies executing). `libtoolize`,
+  `libtool` are bash scripts (`interpreter=bash`).
+- Meson: pure Python source `meson.py` + `mesonbuild/` in pack; wrapper `bin/meson-wrapper`
+  (interpreter bash) adds `--cross-file=@PACK@/share/meson/android-cross.ini` for `meson setup`
+  unless user already passes `--cross-file`. Cross file uses `cc`/`c++`/`llvm-ar`/`llvm-strip`,
+  `exe_wrapper='oc-run'`, host_machine android/aarch64, `needs_exe_wrapper=true`, `-O3 -DNDEBUG`.
+  Without cross file meson sanity check tries to execute compiled binary in app storage (EACCES).
+- Asset: `build-tools-1.3-arm64.zip`, 23,944,471 bytes, SHA-256
+  `a9402c7efe0dbfd3106ba28767000fada7f7e31a28e80a5eebc7298ee358499f` (uploaded to `packs-v1`;
+  manifest commit `b131dbd`).
+- App changes needed for build-tools (in `/home/akula/Projects/opencode-mobile-local`, currently
+  debug-verified, commit pending): `libtool_loader.so` supports `type=script` + `interpreter=`
+  (execvp interpreter in PATH with pack script path; Android W^X forbids executing app-storage
+  scripts); `ToolchainManager` parses `interpreter`, writes config, and expands `@PACK@`/`@ROOT@`/
+  `@BIN@` placeholders in unpacked text files (max 4MB, skips ELF); `ToolCommand.interpreter`.
+  Crash handler currently added to loader (prints OCBT backtrace/maps); make conditional on
+  `OC_DEBUG_CRASH` before next APK build.
+- Verified on phone (debug app): clean install of 1.3 via MCP; `cmake --version` 4.5.2,
+  `ninja --version` 1.13.2, `meson --version` 1.13.0, `m4` 1.4.21, `perl` 5.44.0 with
+  File::Temp/Fcntl/File::Glob, autoconf 2.73, automake 1.20, aclocal 1.20, libtoolize 2.6.2.
+  - CMake project with `-G Ninja -DCMAKE_C_COMPILER=cc`: configure/build/`oc-run hello` ok.
+  - Meson project `meson setup build --backend=ninja` with default wrapper + `ninja -C` +
+    `oc-run` ok.
+  - Autotools sample: `autoreconf -fi`, `bash ./configure --host=aarch64-linux-android CC=cc`,
+    `make`, `oc-run ./hello` ok; `libtoolize --force --copy` + autoreconf ok.
+  Note: generated `./configure` has shebang `#!/bin/sh` (non-existent on Android) and compiled
+  test binaries in app storage cannot exec; use `bash ./configure --host=aarch64-linux-android`
+  and `oc-run` to run outputs (documented in pack USAGE.txt).
+- Next: maybe add `scripts/build-build-tools.sh` for reproducibility (build commands recorded
+  above; `package-build-tools.sh` committed).
 
 ### 3. `go-tools` — TODO
 - `go`: full Go toolchain for Android arm64 (Go source bootstrap; host Go 1.27.5 at `/usr/bin/go`;
@@ -109,6 +168,10 @@ Requires: `rust` (which requires `clang`).
   - `origin` -> `anomalyco/opencode-mobile.git` (upstream)
   - Latest app commit on `fork/main`: `265dcc9442615279a45291a25cfef1abd0883b19` (release .22 docs),
     previous `7e4bf04` (HTTP cache fix), `7260a27` (MCP toolchain tools), `97d6bf1` (release .21).
+- App release `.22` is published; **`.23` not built/published yet**. Uncommitted app changes for
+  build-tools: script loader support (`type=script`/`interpreter=`), placeholder relocation in
+  ToolchainManager, crash handler in tool_loader (make conditional on OC_DEBUG_CRASH), commit & push
+  to `fork`, then bump docs to `.23`, build/sign/publish/install in place.
 - App release `.22` (**published and verified**):
   - APK: `OpenCode-Local-0.9.11-local.22-arm64.apk`, 113,642,562 bytes, SHA-256
     `c70385bf9aa2cdf11594f9431b6236f09b985788a57a061f6f9ea07ef3db3d83`.
@@ -125,7 +188,12 @@ Requires: `rust` (which requires `clang`).
   Manifest packs currently: `clang` 23.1.8-2, `rust` 1.100.1-3, `rust-tools` 1.100.1-3.
 - Phone: Realme GT Neo 6 (Android 17), adb serial via mDNS
   `adb-1d108f01-1cxUjJ._adb-tls-connect._tcp`; release app `ai.opencode.mobilecode.local`
-  is `.22` (verified), debug app `.debug` uninstalled, adb forwards cleaned, `stayon` false.
+  is `.22`; **debug app `ai.opencode.mobilecode.local.debug` currently installed** (with clang
+  23.1.8-2 and build-tools 1.3), MCP forwarded `13760 -> 4098` token
+  `0Vc93lpie-cgQpK66NXT1IMUAGbVY4GX` (may change if reinstalled), OpenCode debug server
+  forwarded `13766 -> current port`, password `lqTV078kxxGum6EWeqDA8kK8g1MSB_i1`,
+  `/tmp/opencode/ocsh.py` points at 13766. After final testing uninstall debug, remove forwards
+  13760/13766 (and old), `svc power stayon false`.
   NOTE: re-check phone connection/token at start of next session (mDNS serial and app MCP token
   can change after app reinstall; read `shared_prefs/local_android_mcp.xml` via run-as on debug).
 - Build environment:
