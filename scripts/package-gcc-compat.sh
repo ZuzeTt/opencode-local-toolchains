@@ -5,7 +5,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK="${TOOLCHAIN_WORK:-$ROOT/.work}"
-VERSION="${GCC_COMPAT_VERSION:-1.0}"
+VERSION="${GCC_COMPAT_VERSION:-1.1}"
 PACK="$WORK/pack/gcc"
 OUT="$ROOT/dist"
 rm -rf "$PACK"; mkdir -p "$PACK" "$OUT"

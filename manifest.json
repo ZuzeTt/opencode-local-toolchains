@@ -4,104 +4,66 @@
     {
       "id": "clang",
       "title": "Clang/LLVM 23.1.8 + LLD",
-      "description": "C/C++ compiler and linker for Android arm64 (clang, g++, LLD, binutils).",
-      "version": "23.1.8-2",
-      "size": 63198211,
-      "sha256": "5663439159b6354c9325ad915bf5cc4695fd8486947c066f1632d505edf4c99f",
-      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/clang-23.1.8-arm64.zip",
+      "description": "C/C++ compiler and linker for Android arm64 (clang/clang++/gcc/g++, LLD, binutils) with bionic/glibc compat layer, default target android37.",
+      "version": "23.1.8-3",
+      "size": 65153208,
+      "sha256": "09b631cab865d591f77aa4a109efe9c4dcfec3358bc84e9dbbeb00e99af94168",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/clang-23.1.8-3-arm64.zip",
       "license": "Apache-2.0 WITH LLVM-exception",
       "commands": [
         {
           "name": "clang",
-          "binary": "bin/clang",
-          "type": "dynamic",
-          "preloads": [
-            "lib/libLLVM.so",
-            "lib/libclang-cpp.so"
-          ],
-          "args": [
-            "-resource-dir=@PACK@/lib/clang/23",
-            "--sysroot=@PACK@/sysroot",
-            "--target=aarch64-linux-android33",
-            "-fintegrated-cc1"
-          ]
+          "binary": "bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "clang"
+          }
         },
         {
           "name": "clang++",
-          "binary": "bin/clang",
-          "type": "dynamic",
-          "preloads": [
-            "lib/libLLVM.so",
-            "lib/libclang-cpp.so"
-          ],
-          "args": [
-            "-resource-dir=@PACK@/lib/clang/23",
-            "--sysroot=@PACK@/sysroot",
-            "--target=aarch64-linux-android33",
-            "-fintegrated-cc1"
-          ]
+          "binary": "bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "clang++"
+          }
         },
         {
           "name": "cc",
-          "binary": "bin/clang",
-          "type": "dynamic",
-          "preloads": [
-            "lib/libLLVM.so",
-            "lib/libclang-cpp.so"
-          ],
-          "args": [
-            "-resource-dir=@PACK@/lib/clang/23",
-            "--sysroot=@PACK@/sysroot",
-            "--target=aarch64-linux-android33",
-            "-fintegrated-cc1"
-          ]
+          "binary": "bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "clang"
+          }
         },
         {
           "name": "c++",
-          "binary": "bin/clang",
-          "type": "dynamic",
-          "preloads": [
-            "lib/libLLVM.so",
-            "lib/libclang-cpp.so"
-          ],
-          "args": [
-            "-resource-dir=@PACK@/lib/clang/23",
-            "--sysroot=@PACK@/sysroot",
-            "--target=aarch64-linux-android33",
-            "-fintegrated-cc1"
-          ]
+          "binary": "bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "clang++"
+          }
         },
         {
           "name": "gcc",
-          "binary": "bin/clang",
-          "type": "dynamic",
-          "preloads": [
-            "lib/libLLVM.so",
-            "lib/libclang-cpp.so"
-          ],
-          "args": [
-            "-resource-dir=@PACK@/lib/clang/23",
-            "--sysroot=@PACK@/sysroot",
-            "--target=aarch64-linux-android33",
-            "-fintegrated-cc1",
-            "--driver-mode=gcc"
-          ]
+          "binary": "bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "gcc"
+          }
         },
         {
           "name": "g++",
-          "binary": "bin/clang",
-          "type": "dynamic",
-          "preloads": [
-            "lib/libLLVM.so",
-            "lib/libclang-cpp.so"
-          ],
-          "args": [
-            "-resource-dir=@PACK@/lib/clang/23",
-            "--sysroot=@PACK@/sysroot",
-            "--target=aarch64-linux-android33",
-            "-fintegrated-cc1",
-            "--driver-mode=g++"
-          ]
+          "binary": "bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "g++"
+          }
         },
         {
           "name": "ld.lld",
@@ -161,63 +123,39 @@
         },
         {
           "name": "aarch64-linux-android-clang",
-          "binary": "bin/clang",
-          "type": "dynamic",
-          "preloads": [
-            "lib/libLLVM.so",
-            "lib/libclang-cpp.so"
-          ],
-          "args": [
-            "-resource-dir=@PACK@/lib/clang/23",
-            "--sysroot=@PACK@/sysroot",
-            "--target=aarch64-linux-android33",
-            "-fintegrated-cc1"
-          ]
+          "binary": "bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "clang"
+          }
         },
         {
           "name": "aarch64-linux-android33-clang",
-          "binary": "bin/clang",
-          "type": "dynamic",
-          "preloads": [
-            "lib/libLLVM.so",
-            "lib/libclang-cpp.so"
-          ],
-          "args": [
-            "-resource-dir=@PACK@/lib/clang/23",
-            "--sysroot=@PACK@/sysroot",
-            "--target=aarch64-linux-android33",
-            "-fintegrated-cc1"
-          ]
+          "binary": "bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "clang"
+          }
         },
         {
           "name": "aarch64-linux-android-clang++",
-          "binary": "bin/clang",
-          "type": "dynamic",
-          "preloads": [
-            "lib/libLLVM.so",
-            "lib/libclang-cpp.so"
-          ],
-          "args": [
-            "-resource-dir=@PACK@/lib/clang/23",
-            "--sysroot=@PACK@/sysroot",
-            "--target=aarch64-linux-android33",
-            "-fintegrated-cc1"
-          ]
+          "binary": "bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "clang++"
+          }
         },
         {
           "name": "aarch64-linux-android33-clang++",
-          "binary": "bin/clang",
-          "type": "dynamic",
-          "preloads": [
-            "lib/libLLVM.so",
-            "lib/libclang-cpp.so"
-          ],
-          "args": [
-            "-resource-dir=@PACK@/lib/clang/23",
-            "--sysroot=@PACK@/sysroot",
-            "--target=aarch64-linux-android33",
-            "-fintegrated-cc1"
-          ]
+          "binary": "bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "clang++"
+          }
         },
         {
           "name": "ar",
@@ -252,6 +190,24 @@
           ]
         },
         {
+          "name": "oc-clang-real",
+          "binary": "bin/clang",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so",
+            "lib/libclang-cpp.so"
+          ]
+        },
+        {
+          "name": "oc-clang++-real",
+          "binary": "bin/clang",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so",
+            "lib/libclang-cpp.so"
+          ]
+        },
+        {
           "name": "oc-run",
           "binary": "bin/llvm-ar",
           "type": "dynamic",
@@ -264,11 +220,11 @@
     {
       "id": "gcc",
       "title": "GCC-compatible C/C++ (gcc, g++)",
-      "description": "GCC-compatible driver commands (gcc, g++, gcc-ar, gcc-ranlib) backed by the Clang/LLVM pack; requires Clang. This is the GCC driver mode, not GNU GCC.",
-      "version": "1.0",
+      "description": "GCC-compatible driver commands (gcc, g++, gcc-ar, gcc-ranlib) backed by the Clang/LLVM pack with the Android compat wrapper; requires Clang. This is GCC driver mode, not GNU GCC.",
+      "version": "1.1",
       "size": 426,
-      "sha256": "cddf641eed30eb1d75048f14559b553472dcdf4f6c6bf1f960c75b550e724898",
-      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/gcc-1.0-arm64.zip",
+      "sha256": "488eb3f8f73c10274a8628bddf918500f67da5fec29d29bedde8959515d116c6",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/gcc-1.1-arm64.zip",
       "license": "Apache-2.0 WITH LLVM-exception",
       "requires": [
         "clang"
@@ -276,35 +232,21 @@
       "commands": [
         {
           "name": "gcc",
-          "binary": "@ROOT@/packs/clang/bin/clang",
-          "type": "dynamic",
-          "preloads": [
-            "@ROOT@/packs/clang/lib/libLLVM.so",
-            "@ROOT@/packs/clang/lib/libclang-cpp.so"
-          ],
-          "args": [
-            "-resource-dir=@ROOT@/packs/clang/lib/clang/23",
-            "--sysroot=@ROOT@/packs/clang/sysroot",
-            "--target=aarch64-linux-android33",
-            "-fintegrated-cc1",
-            "--driver-mode=gcc"
-          ]
+          "binary": "@ROOT@/packs/clang/bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "gcc"
+          }
         },
         {
           "name": "g++",
-          "binary": "@ROOT@/packs/clang/bin/clang",
-          "type": "dynamic",
-          "preloads": [
-            "@ROOT@/packs/clang/lib/libLLVM.so",
-            "@ROOT@/packs/clang/lib/libclang-cpp.so"
-          ],
-          "args": [
-            "-resource-dir=@ROOT@/packs/clang/lib/clang/23",
-            "--sysroot=@ROOT@/packs/clang/sysroot",
-            "--target=aarch64-linux-android33",
-            "-fintegrated-cc1",
-            "--driver-mode=g++"
-          ]
+          "binary": "@ROOT@/packs/clang/bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "g++"
+          }
         },
         {
           "name": "gcc-ar",
