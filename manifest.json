@@ -954,10 +954,10 @@
       "id": "shell-tools",
       "title": "Shell tools (ShellCheck 0.12.0)",
       "description": "ShellCheck static aarch64 binary for shell script linting.",
-      "version": "1.0",
-      "size": 2234617,
-      "sha256": "64c2e762d4c94de3d958260a1753a751e4511ad55a1f35ce7c0d2f9f61c43fbb",
-      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/shell-tools-1.0-arm64.zip",
+      "version": "1.1",
+      "size": 2235021,
+      "sha256": "ae9c02f9190f1596a779b16a6c711e4982466522ce428c0073c7720fb16e032a",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/shell-tools-1.1-arm64.zip",
       "license": "GPL-3.0-or-later",
       "commands": [
         {
