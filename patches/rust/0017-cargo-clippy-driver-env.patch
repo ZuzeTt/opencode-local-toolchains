@@ -1,0 +1,14 @@
+--- a/src/tools/clippy/src/main.rs
++++ b/src/tools/clippy/src/main.rs
+@@ -97,6 +97,11 @@
+     }
+ 
+     fn path() -> PathBuf {
++        // OpenCode Local: when loaded from the APK's in-process loader stub, current_exe() is the
++        // loader rather than the pack bin directory; allow the wrapper config to point at it.
++        if let Some(driver) = env::var_os("OC_CLIPPY_DRIVER") {
++            return PathBuf::from(driver);
++        }
+         let mut path = env::current_exe()
+             .expect("current executable path invalid")
+             .with_file_name("clippy-driver");
