@@ -13,6 +13,11 @@ from app-private storage without `execve` (Android W^X).
   Provides `clang`, `clang++`, `cc`, `c++`, `gcc`, `g++`, `ld.lld`, LLVM binutils, plus
   `aarch64-linux-android33-clang(++)`, `aarch64-linux-android-clang(++)`, `ar`/`ranlib` and
   triple-prefixed aliases for build systems such as `cc-rs`.
+- **GCC-compatible C/C++ driver** (`gcc`) — tiny metadata pack providing `gcc`, `g++`,
+  `gcc-ar`, `gcc-ranlib` backed by the Clang/LLVM pack in GCC driver mode; requires and
+  auto-installs `clang`. This is GCC-compatible driver behavior, not GNU GCC: GNU GCC spawns
+  `cc1`/`as`/`ld` via `execve`, which Android W^X blocks for app-private binaries. Packaged by
+  `scripts/package-gcc-compat.sh` as `dist/gcc-1.0-arm64.zip`.
 - **Rust 1.100.1** (`rust`) — self-built `rustc`, `cargo` and the standard library for Android
   arm64 (host = target `aarch64-linux-android`, **ThinLTO** for Rust) from the Rust 1.100.1 source
   tarball with Termux Android patches, linked against the self-built LLVM 23. **Requires the

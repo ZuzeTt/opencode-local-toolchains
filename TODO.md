@@ -1,6 +1,6 @@
 # OpenCode Local toolchains — staged pack plan (TODO)
 
-Last updated: 2026-12-24 (after app release `0.9.11-local.22` build / first staged pack `rust-tools`).
+Last updated: 2026-12-25 (app `0.9.15-local.1`; dependency/background toolchain downloads and GCC-compatible pack).
 
 User request (all as **separate downloadable packs**, phased rollout accepted; GHC cross-compile
 explicitly approved for Haskell tools):
@@ -373,3 +373,18 @@ Commands: `ffmpeg`, `ffprobe` 9.1; `tesseract` 5.5.6; ImageMagick 7.1.2-38 alias
    version, commit/push toolchains repo; test via MCP `toolchains_install` on phone debug app
    (auto deps, no HTTP cache issue now). Publish app release `.23+` when appropriate with docs
    bumped (current latest `.22`).
+
+## 2026-12-25 follow-up: dependency installs, background notifications, GCC-compatible pack
+
+- App `ToolchainManager`: install jobs are single-flight per pack (`CompletableDeferred` map).
+  Dependencies and the tapped pack download in parallel into per-pack staging dirs; each pack
+  commits only after all transitive dependencies succeeded, so concurrent taps no longer fail
+  with "Could not install required pack". `installAsync` keeps running on the manager's IO scope
+  after leaving Settings, and posts per-pack progress/install/result notifications.
+- Removal now cascades: deleting a dependency also deletes every installed pack that transitively
+  requires it (dependents first).
+- New `gcc` pack 1.0 (`gcc-1.0-arm64.zip`, 426 bytes, SHA-256
+  `cddf641eed30eb1d75048f14559b553472dcdf4f6c6bf1f960c75b550e724898`, requires `clang`):
+  provides `gcc`, `g++`, `gcc-ar`, `gcc-ranlib` in GCC driver mode via Clang; packaged by
+  `scripts/package-gcc-compat.sh`. Not GNU GCC (GNU cc1/as/ld subprocesses need execve).
+

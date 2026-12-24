@@ -262,6 +262,69 @@
       ]
     },
     {
+      "id": "gcc",
+      "title": "GCC-compatible C/C++ (gcc, g++)",
+      "description": "GCC-compatible driver commands (gcc, g++, gcc-ar, gcc-ranlib) backed by the Clang/LLVM pack; requires Clang. This is the GCC driver mode, not GNU GCC.",
+      "version": "1.0",
+      "size": 426,
+      "sha256": "cddf641eed30eb1d75048f14559b553472dcdf4f6c6bf1f960c75b550e724898",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/gcc-1.0-arm64.zip",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "requires": [
+        "clang"
+      ],
+      "commands": [
+        {
+          "name": "gcc",
+          "binary": "@ROOT@/packs/clang/bin/clang",
+          "type": "dynamic",
+          "preloads": [
+            "@ROOT@/packs/clang/lib/libLLVM.so",
+            "@ROOT@/packs/clang/lib/libclang-cpp.so"
+          ],
+          "args": [
+            "-resource-dir=@ROOT@/packs/clang/lib/clang/23",
+            "--sysroot=@ROOT@/packs/clang/sysroot",
+            "--target=aarch64-linux-android33",
+            "-fintegrated-cc1",
+            "--driver-mode=gcc"
+          ]
+        },
+        {
+          "name": "g++",
+          "binary": "@ROOT@/packs/clang/bin/clang",
+          "type": "dynamic",
+          "preloads": [
+            "@ROOT@/packs/clang/lib/libLLVM.so",
+            "@ROOT@/packs/clang/lib/libclang-cpp.so"
+          ],
+          "args": [
+            "-resource-dir=@ROOT@/packs/clang/lib/clang/23",
+            "--sysroot=@ROOT@/packs/clang/sysroot",
+            "--target=aarch64-linux-android33",
+            "-fintegrated-cc1",
+            "--driver-mode=g++"
+          ]
+        },
+        {
+          "name": "gcc-ar",
+          "binary": "@ROOT@/packs/clang/bin/llvm-ar",
+          "type": "dynamic",
+          "preloads": [
+            "@ROOT@/packs/clang/lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "gcc-ranlib",
+          "binary": "@ROOT@/packs/clang/bin/llvm-ranlib",
+          "type": "dynamic",
+          "preloads": [
+            "@ROOT@/packs/clang/lib/libLLVM.so"
+          ]
+        }
+      ]
+    },
+    {
       "id": "rust",
       "title": "Rust 1.100.1 (rustc + cargo)",
       "description": "Rust compiler, Cargo and std for Android arm64; installs Clang automatically if needed.",
