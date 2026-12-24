@@ -109,23 +109,25 @@ Requires: `rust` (which requires `clang`).
   - `origin` -> `anomalyco/opencode-mobile.git` (upstream)
   - Latest app commit on `fork/main`: `265dcc9442615279a45291a25cfef1abd0883b19` (release .22 docs),
     previous `7e4bf04` (HTTP cache fix), `7260a27` (MCP toolchain tools), `97d6bf1` (release .21).
-- App release `.22`:
+- App release `.22` (**published and verified**):
   - APK: `OpenCode-Local-0.9.11-local.22-arm64.apk`, 113,642,562 bytes, SHA-256
     `c70385bf9aa2cdf11594f9431b6236f09b985788a57a061f6f9ea07ef3db3d83`.
-  - Built/signed; release install over `.21` on phone was started in background; **verify
-    installed version .22, then publish GitHub release `v0.9.11-local.22`** (asset + release notes;
-    notes not yet written to file after /tmp cleanup; reconstruct from CHANGELOG `.22`).
+  - GitHub release: <https://github.com/ZuzeTt/opencode-local/releases/tag/v0.9.11-local.22>
+    (latest; published 2026-12-24, asset attached).
+  - Installed in place over `.21` on phone: `versionCode=22`, `versionName=0.9.11-local.22`,
+    `firstInstallTime=2026-12-23 21:32:13` preserved.
   - App features added: MCP tools `toolchains_list`, `toolchains_install` (background, auto deps,
     returns immediately, poll list), `toolchains_remove`; manifest/download HTTP cache disabled
     (`useCaches=false`, `Cache-Control: no-cache`).
+  - Debug package uninstalled, adb forwards removed, `svc power stayon false` restored.
 - Toolchains repo: `/home/akula/Projects/opencode-local-toolchains`, remote `github` ->
   `ZuzeTt/opencode-local-toolchains`; latest commit `8477ce6` (manifest rust-tools 1.100.1-3).
   Manifest packs currently: `clang` 23.1.8-2, `rust` 1.100.1-3, `rust-tools` 1.100.1-3.
 - Phone: Realme GT Neo 6 (Android 17), adb serial via mDNS
   `adb-1d108f01-1cxUjJ._adb-tls-connect._tcp`; release app `ai.opencode.mobilecode.local`
-  currently `.21` -> installing `.22`; debug app `.debug` still installed from tests (with
-  clang/rust/rust-tools installed) — **uninstall `.debug` after release .22 verification**;
-  restore `svc power stayon false`; clean adb forwards (13750-13762).
+  is `.22` (verified), debug app `.debug` uninstalled, adb forwards cleaned, `stayon` false.
+  NOTE: re-check phone connection/token at start of next session (mDNS serial and app MCP token
+  can change after app reinstall; read `shared_prefs/local_android_mcp.xml` via run-as on debug).
 - Build environment:
   - `TOOLCHAIN_WORK` = `/home/akula/Projects/opencode-local-toolchains/.work`.
   - LLVM ThinLTO build in `.work/build-llvm`, prefix `.work/prefix/llvm`.
@@ -144,13 +146,12 @@ Requires: `rust` (which requires `clang`).
   - Patch list in `scripts/build-rust.sh` now includes 0016 and 0017.
 
 ## Next immediate steps for next session
-1. Verify phone release `.22` installed and publish `v0.9.11-local.22` GitHub release (APK asset
-   path above; source commit `265dcc9`; include MCP bridge + rust-tools pack notes). Uninstall
-   debug, clean adb forwards, stayon false.
-2. Start `build-tools` pack (cmake/ninja first; meson; perl+m4+autoconf+automake+libtool).
-3. Then `go-tools`, `debug-tools`, `media-tools`, `doc-tools`, `shell-tools`; for pandoc/shellcheck
+1. Start `build-tools` pack (cmake/ninja first; meson; perl+m4+autoconf+automake+libtool).
+   CPU is free; use `-j6`.
+2. Then `go-tools`, `debug-tools`, `media-tools`, `doc-tools`, `shell-tools`; for pandoc/shellcheck
    build GHC cross first (or as dedicated stage).
-4. For every new pack: add manifest entry (short one-line description, requires if needed),
+3. For every new pack: add manifest entry (short one-line description, requires if needed),
    upload zip to release `packs-v1` (`gh release upload packs-v1 dist/<zip> --clobber`), bump
    version, commit/push toolchains repo; test via MCP `toolchains_install` on phone debug app
-   (auto deps, no HTTP cache issue now).
+   (auto deps, no HTTP cache issue now). Publish app release `.23+` when appropriate with docs
+   bumped (current latest `.22`).
