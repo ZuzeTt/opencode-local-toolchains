@@ -706,6 +706,51 @@
           "type": "dynamic"
         }
       ]
+    },
+    {
+      "id": "debug-tools",
+      "title": "Debug tools (LLDB 23.1.8, lldb-server, GDB 18.1)",
+      "description": "LLDB 23.1.8, lldb-server and GNU GDB 18.1 for Android arm64.",
+      "version": "1.0",
+      "size": 12386334,
+      "sha256": "68e0b985b6960d7bbca336a3c6b1b1333088475d998118af788a9e5a2e9413ff",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/debug-tools-1.0-arm64.zip",
+      "license": "Apache-2.0 WITH LLVM-exception / GPL-3.0-or-later (see notices)",
+      "requires": [
+        "clang"
+      ],
+      "commands": [
+        {
+          "name": "lldb",
+          "binary": "bin/lldb",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libLLVM.so",
+            "../clang/lib/libclang-cpp.so",
+            "lib/liblldb.so"
+          ]
+        },
+        {
+          "name": "lldb-server",
+          "binary": "bin/lldb-server",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libLLVM.so",
+            "../clang/lib/libclang-cpp.so"
+          ]
+        },
+        {
+          "name": "gdb",
+          "binary": "bin/gdb",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so"
+          ],
+          "args": [
+            "--data-directory=@PACK@/share/gdb"
+          ]
+        }
+      ]
     }
   ]
 }
