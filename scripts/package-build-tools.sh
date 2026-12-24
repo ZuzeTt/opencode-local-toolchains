@@ -13,7 +13,8 @@ OUT="$ROOT/dist"
 VERSION="${BUILD_TOOLS_VERSION:-1.0}"
 
 rm -rf "$PACK"
-mkdir -p "$PACK/bin" "$PACK/share/cmake-4.5" "$PACK/meson" "$PACK/perl" "$PACK/autotools" "$PACK/notices" "$OUT"
+mkdir -p "$PACK/bin" "$PACK/share/cmake-4.5" "$PACK/meson" "$PACK/perl" "$PACK/autotools" "$PACK/notices" "$PACK/include/android" "$PACK/share/meson" "$OUT"
+printf '#define __ANDROID_API__ 33\n' > "$PACK/include/android/api-level.h"
 
 # --- native binaries ---
 cp -L "$WORK/build-cmake-android/bin/cmake" "$PACK/bin/cmake"
@@ -34,6 +35,59 @@ cp -L "$WORK/src/cmake-4.5.2/LICENSE.rst" "$PACK/notices/CMake-LICENSE.rst" 2>/d
 cp -L "$WORK/src/meson-1.13.0/meson.py" "$PACK/meson/meson.py"
 cp -a "$WORK/src/meson-1.13.0/mesonbuild" "$PACK/meson/mesonbuild"
 cp -L "$WORK/src/meson-1.13.0/COPYING" "$PACK/notices/Meson-COPYING" 2>/dev/null || true
+cat > "$PACK/share/meson/android-cross.ini" <<'EOF'
+[binaries]
+c = 'cc'
+cpp = 'c++'
+ar = 'llvm-ar'
+strip = 'llvm-strip'
+exe_wrapper = 'oc-run'
+
+[host_machine]
+system = 'android'
+cpu_family = 'aarch64'
+cpu = 'aarch64'
+endian = 'little'
+
+[properties]
+needs_exe_wrapper = true
+
+[built-in options]
+c_args = ['-O3', '-DNDEBUG']
+cpp_args = ['-O3', '-DNDEBUG']
+EOF
+cat > "$PACK/bin/meson-wrapper" <<'EOF'
+#!/bin/sh
+# Runs Meson on Android; `meson setup` defaults to the bundled arm64 cross file because Android
+# cannot execve freshly linked binaries from app storage (exe_wrapper = oc-run).
+PACK="@PACK@"
+if [ "$1" = "setup" ]; then
+  has_cross=0
+  for a in "$@"; do
+    case "$a" in --cross-file|--cross-file=*) has_cross=1 ;; esac
+  done
+  if [ "$has_cross" = 0 ]; then
+    cmd="$1"; shift
+    exec python3 "$PACK/meson/meson.py" "$cmd" --cross-file="$PACK/share/meson/android-cross.ini" "$@"
+  fi
+fi
+exec python3 "$PACK/meson/meson.py" "$@"
+EOF
+chmod 755 "$PACK/bin/meson-wrapper"
+cat > "$PACK/USAGE.txt" <<'EOF'
+OpenCode Local build-tools quick notes (Android arm64, app-private storage)
+
+- cmake / ninja / meson / m4 / perl work directly.
+- meson: the `meson` command wraps `meson setup` with the bundled cross file
+  (cc/c++ from Clang pack, exe_wrapper=oc-run, -O3 -DNDEBUG). Pass your own
+  --cross-file to override.
+- autotools: generated `configure`/Makefiles start with `#!/bin/sh` and binaries in app
+  storage cannot be exec'd directly. Run `bash ./configure --host=aarch64-linux-android CC=cc`,
+  `make`, then execute built tools with `oc-run ./program`. Autoconf's configure tests use
+  cross mode so they do not try to run compiled programs.
+- `autoreconf -fi`, `autoconf`, `automake`, `aclocal`, `libtoolize` work directly; `perl` is
+  bundled for them (PERL5LIB is set per command).
+EOF
 
 # --- Perl (cross-built with perl-cross) ---
 cp -a "$PREFIX/perl/bin" "$PACK/perl/bin"

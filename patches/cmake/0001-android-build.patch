@@ -1,0 +1,112 @@
+--- /tmp/opencode/cmake-pristine/Source/cmSystemTools.cxx	2026-12-18 21:44:16.000000000 +0500
++++ .work/src/cmake-4.5.2/Source/cmSystemTools.cxx	2026-12-24 20:00:32.640995913 +0500
+@@ -22,7 +22,10 @@
+ #  define __has_feature(x) 0
+ #endif
+ 
+-#if !defined(__clang__) || __has_feature(cxx_thread_local)
++// OpenCode Local: the loader maps PIE tool binaries via android_dlopen_ext(); a PIE's
++// local-exec TLS (here a 2.5 KB thread_local mt19937) is laid out for the main executable
++// and corrupts bionic's thread state when loaded as a shared object. Use the mutex path.
++#if (!defined(__clang__) || __has_feature(cxx_thread_local)) && !defined(__ANDROID__)
+ #  define CM_HAVE_THREAD_LOCAL
+ #endif
+ 
+@@ -3398,6 +3401,15 @@
+   if (!cmSystemTools::FileExists(cmSystemToolsCMClDepsCommand)) {
+     cmSystemToolsCMClDepsCommand.clear();
+   }
++  // OpenCode Local: when loaded in-process by libtool_loader.so, /proc/self/exe is the loader,
++  // not our pack path. Allow the launcher config to supply the Modules dir and self command.
++  if (const char* ocRoot = std::getenv("OC_CMAKE_ROOT"); ocRoot && *ocRoot) {
++    cmSystemToolsCMakeRoot = ocRoot;
++    cmSystemToolsCMakeInBuildTree = false;
++    if (const char* ocCmd = std::getenv("OC_CMAKE_COMMAND"); ocCmd && *ocCmd) {
++      cmSystemToolsCMakeCommand = ocCmd;
++    }
++  }
+ }
+ 
+ std::string const& cmSystemTools::GetCMakeCommand()
+--- /tmp/opencode/cmake-pristine/Utilities/cmlibuv/CMakeLists.txt	2026-12-18 21:44:16.000000000 +0500
++++ .work/src/cmake-4.5.2/Utilities/cmlibuv/CMakeLists.txt	2026-12-24 18:57:18.217846934 +0500
+@@ -209,8 +209,12 @@
+     )
+ endif()
+ 
+-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+-  list(APPEND uv_libraries dl rt)
++if(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR CMAKE_SYSTEM_NAME STREQUAL "Android")
++  if(CMAKE_SYSTEM_NAME STREQUAL "Android")
++    list(APPEND uv_libraries dl)
++  else()
++    list(APPEND uv_libraries dl rt)
++  endif()
+   list(APPEND uv_headers
+     include/uv/linux.h
+     )
+--- /tmp/opencode/cmake-pristine/Utilities/cmlibuv/src/unix/process.c	2026-12-18 21:44:16.000000000 +0500
++++ .work/src/cmake-4.5.2/Utilities/cmlibuv/src/unix/process.c	2026-12-24 18:53:21.351481020 +0500
+@@ -481,11 +481,19 @@
+       }
+     }
+ 
++#if defined(__ANDROID__)
++    /* bionic has no pthread_setaffinity_np(); use the raw syscall wrapper. */
++    if (sched_setaffinity(0, sizeof(cpuset), &cpuset) != 0) {
++      uv__write_int(error_fd, UV__ERR(errno));
++      _exit(127);
++    }
++#else
+     r = -pthread_setaffinity_np(pthread_self(), sizeof(cpuset), &cpuset);
+     if (r != 0) {
+       uv__write_int(error_fd, r);
+       _exit(127);
+     }
++#endif
+   }
+ #endif
+ #endif
+--- /tmp/opencode/cmake-pristine/Utilities/cmzstd/lib/dictBuilder/cover.c	2026-12-18 21:44:16.000000000 +0500
++++ .work/src/cmake-4.5.2/Utilities/cmzstd/lib/dictBuilder/cover.c	2026-12-24 18:52:29.115399178 +0500
+@@ -241,7 +241,7 @@
+   unsigned d;
+ } COVER_ctx_t;
+ 
+-#if !defined(_GNU_SOURCE) && !defined(__APPLE__) && !defined(_MSC_VER)
++#if (!defined(_GNU_SOURCE) || defined(__ANDROID__)) && !defined(__APPLE__) && !defined(_MSC_VER)
+ /* C90 only offers qsort() that needs a global context. */
+ static COVER_ctx_t *g_coverCtx = NULL;
+ #endif
+@@ -290,7 +290,7 @@
+  */
+ #if (defined(_WIN32) && defined(_MSC_VER)) || defined(__APPLE__)
+ static int WIN_CDECL COVER_strict_cmp(void* g_coverCtx, const void* lp, const void* rp) {
+-#elif defined(_GNU_SOURCE)
++#elif defined(_GNU_SOURCE) && !defined(__ANDROID__)
+ static int COVER_strict_cmp(const void *lp, const void *rp, void *g_coverCtx) {
+ #else /* C90 fallback.*/
+ static int COVER_strict_cmp(const void *lp, const void *rp) {
+@@ -306,7 +306,7 @@
+  */
+ #if (defined(_WIN32) && defined(_MSC_VER)) || defined(__APPLE__)
+ static int WIN_CDECL COVER_strict_cmp8(void* g_coverCtx, const void* lp, const void* rp) {
+-#elif defined(_GNU_SOURCE)
++#elif defined(_GNU_SOURCE) && !defined(__ANDROID__)
+ static int COVER_strict_cmp8(const void *lp, const void *rp, void *g_coverCtx) {
+ #else /* C90 fallback.*/
+ static int COVER_strict_cmp8(const void *lp, const void *rp) {
+@@ -328,7 +328,7 @@
+     qsort_r(ctx->suffix, ctx->suffixSize, sizeof(U32),
+             ctx,
+             (ctx->d <= 8 ? &COVER_strict_cmp8 : &COVER_strict_cmp));
+-#elif defined(_GNU_SOURCE)
++#elif defined(_GNU_SOURCE) && !defined(__ANDROID__)
+     qsort_r(ctx->suffix, ctx->suffixSize, sizeof(U32),
+             (ctx->d <= 8 ? &COVER_strict_cmp8 : &COVER_strict_cmp),
+             ctx);
+--- /dev/null	2026-12-24 13:42:30.265501524 +0500
++++ .work/src/cmake-4.5.2/Utilities/cmlibarchive/libarchive/android_lf.h	2026-12-24 18:50:41.913117731 +0500
+@@ -0,0 +1,2 @@
++#pragma once
++/* Android 64-bit off_t/lseek are already 64-bit (NDK API 33). */
