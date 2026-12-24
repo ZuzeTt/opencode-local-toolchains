@@ -423,10 +423,10 @@
       "id": "build-tools",
       "title": "Build tools (CMake 4.5.2, Ninja 1.13.2, Meson 1.13.0, Autotools)",
       "description": "CMake, Ninja, Meson, m4, Perl, Autoconf, Automake and Libtool for Android arm64.",
-      "version": "1.0",
-      "size": 23887677,
-      "sha256": "4012cc7eaac09aa69bd060355593e566d3a81c3f07a0c283e82f43ac18f0048e",
-      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/build-tools-1.0-arm64.zip",
+      "version": "1.1",
+      "size": 23894127,
+      "sha256": "0efff879bb96351e7c12ed560ef4498d4e67f1940550e6078b34210acaa5a47b",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/build-tools-1.1-arm64.zip",
       "license": "Various (GPL/BSD/Apache/MIT; see pack notices)",
       "commands": [
         {
