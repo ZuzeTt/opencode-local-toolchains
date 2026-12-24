@@ -18,8 +18,8 @@ cp -L "$WORK/build-llvm/bin/lldb-server" "$PACK/bin/lldb-server"
 cp -L "$WORK/build-llvm/lib/liblldb.so" "$PACK/lib/liblldb.so"
 
 # --- GDB 18.1 (cross-built with NDK clang; static GMP/MPFR; no Python/Guile/TUI/Expat) ---
-cp -L "$WORK/build-gdb/gdb/gdb" "$PACK/bin/gdb"
-cp -a "$WORK/build-gdb/gdb/data-directory/." "$PACK/share/gdb/"
+cp -L "$WORK/build-gdb2/gdb/gdb" "$PACK/bin/gdb"
+cp -a "$WORK/build-gdb2/gdb/data-directory/." "$PACK/share/gdb/"
 rm -f "$PACK/share/gdb/Makefile" "$PACK/share/gdb"/stamp-* 2>/dev/null || true
 
 for f in "$PACK/bin/lldb" "$PACK/bin/lldb-server" "$PACK/lib/liblldb.so" "$PACK/bin/gdb"; do
