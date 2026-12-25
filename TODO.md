@@ -411,4 +411,16 @@ Commands: `ffmpeg`, `ffprobe` 9.1; `tesseract` 5.5.6; ImageMagick 7.1.2-38 alias
   systems is still blocked by Android W^X (`./mkreleasehdr.sh`, `./conftest`); use build-system
   cross settings/`oc-run`/`bash script` explicitly. Shebang path lookups via open/stat are mapped,
   but kernel execve of app-private files is not.
+## 2026-12-25 follow-up: Clang pack 23.1.8-5 (NDK r30 API37 + header-free compat)
+
+- Installed Android NDK r30 stable `30.0.16248370` (API 37 sysroot).
+- Clang pack `23.1.8-5` (`clang-23.1.8-5-arm64.zip`, 65,157,201 bytes, SHA-256
+  `70860ae3e8b20f3c36fec2c9cf7ffbaef1c9ce36c9d6040dd94ae8a52c11c68d`): sysroot from NDK r30
+  API37; `oc_compat.h` now has **no libc includes** (declares plain C types only) so an
+  `#include`d-before-`#define _GNU_SOURCE` cannot lock `__USE_GNU` — fixes `cpu_set_t`,
+  `sched_setaffinity`, `sync_file_range`; added `sync_file_range` declaration + syscall fallback.
+- Shell-verified with loaded pack: `#define _GNU_SOURCE` Redis-like test compiles/links with
+  `-lrt -lpthread -lutil -lcrypt -lresolv` and runs: `affinity_rc=0`, `sync_rc=-1`,
+  `cancel_rc=38`, `type_rc=38`, `program_invocation_name=/tmp/redislike`; `-static` translates to
+  dynamic with warning.
 

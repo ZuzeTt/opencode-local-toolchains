@@ -7,18 +7,20 @@ from app-private storage without `execve` (Android W^X).
 
 ## Packs
 
-- **Clang/LLVM 23.1.8 + LLD** (`clang` 23.1.8-3) — self-built C/C++ compiler + linker for
+- **Clang/LLVM 23.1.8 + LLD** (`clang` 23.1.8-5) — self-built C/C++ compiler + linker for
   Android arm64 (LLVM/Clang/LLD built with **ThinLTO**), loaded in-process; downloads as a zip,
   verifies SHA-256, installs into private app storage.
   Provides `clang`, `clang++`, `cc`, `c++`, `gcc`, `g++`, `ld.lld`, LLVM binutils, plus
   `aarch64-linux-android33-clang(++)`, `aarch64-linux-android-clang(++)`, `ar`/`ranlib` and
   triple-prefixed aliases for build systems such as `cc-rs`.
   Since `23.1.8-3` the compiler commands go through `bin/oc-clang-wrapper.sh`:
-  - default target `aarch64-linux-android37` (NDK 30 API 36 headers/stubs mapped to API 37
-    sysroot; old API 33 libs kept for explicit `--target=...android33`);
+  - default target `aarch64-linux-android37` using the NDK r30 stable (`30.0.16248370`)
+    API 37 headers/stubs sysroot (old API 33 libs kept for explicit `--target=...android33`);
   - auto force-includes and links `compat/lib/liboc_compat.a` + `compat/include/oc_compat.h`
     (pthread cancellation stubs returning `ENOSYS`, `program_invocation_name` /
-    `program_invocation_short_name`, `gnu_get_libc_version("2.39")`);
+    `program_invocation_short_name`, `gnu_get_libc_version("2.39")`, `sync_file_range` fallback);
+    `oc_compat.h` includes no system headers so source `#define _GNU_SOURCE` still enables
+    `cpu_set_t`, `sched_setaffinity`, `sync_file_range`, etc.;
   - glibc-only `-lrt`, `-lpthread`, `-lutil`, `-lcrypt`, `-lnsl`, `-lsocket`, `-lresolv` resolve
     via `INPUT(-lc)` linker scripts in the sysroot (no nonexistent DT_NEEDED);
   - `-static` / `-static-pie` / `-Wl,-Bstatic` are translated to dynamic linking with a warning
