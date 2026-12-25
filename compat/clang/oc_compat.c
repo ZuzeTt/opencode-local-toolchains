@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/syscall.h>
 #include <unistd.h>
 
 char *program_invocation_name = NULL;
@@ -23,8 +24,9 @@ static void oc_compat_init(void) {
 
 const char *gnu_get_libc_version(void) { return "2.39"; }
 
-int pthread_cancel(pthread_t thread) {
-  (void)thread;
+int pthread_cancel(long thread) {
+  pthread_t t = (pthread_t)thread;
+  (void)t;
   return ENOSYS;
 }
 
@@ -41,3 +43,15 @@ int pthread_setcanceltype(int type, int *oldtype) {
 }
 
 void pthread_testcancel(void) {}
+
+/* bionic libc exports sync_file_range on arm64 API >= 26. Provide a syscall fallback only if
+ * the linker does not provide it. */
+int sync_file_range(int fd, long offset, long nbytes, unsigned int flags) {
+#ifdef SYS_sync_file_range
+  return (int)syscall(SYS_sync_file_range, fd, (off_t)offset, (off_t)nbytes, flags);
+#else
+  (void)fd; (void)offset; (void)nbytes; (void)flags;
+  errno = ENOSYS;
+  return -1;
+#endif
+}
