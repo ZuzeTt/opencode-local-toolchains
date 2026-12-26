@@ -1,0 +1,12 @@
+--- a/src/os/executable_procfs.go
++++ b/src/os/executable_procfs.go
+@@ -13,6 +13,9 @@
+ )
+ 
+ func executable() (string, error) {
++	if p := Getenv("OC_PROGRAM_PATH"); p != "" {
++		return p, nil
++	}
+ 	var procfn string
+ 	switch runtime.GOOS {
+ 	default:

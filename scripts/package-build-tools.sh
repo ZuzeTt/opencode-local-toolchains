@@ -10,7 +10,7 @@ STRIP="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip"
 PREFIX="$WORK/prefix/build-tools"
 PACK="$WORK/pack/build-tools"
 OUT="$ROOT/dist"
-VERSION="${BUILD_TOOLS_VERSION:-1.0}"
+VERSION="${BUILD_TOOLS_VERSION:-1.4}"
 
 rm -rf "$PACK"
 mkdir -p "$PACK/bin" "$PACK/share/cmake-4.5" "$PACK/meson" "$PACK/perl" "$PACK/autotools" "$PACK/notices" "$PACK/include/android" "$PACK/share/meson" "$OUT"
@@ -26,8 +26,9 @@ mkdir -p "$PACK/lib"
 cp -L "$NDK/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so" "$PACK/lib/libc++_shared.so"
 chmod 755 "$PACK/lib/libc++_shared.so"
 
-# --- CMake Modules ---
+# --- CMake Modules + Templates (CPack needs Templates/CPack.Generic*.txt) ---
 cp -a "$WORK/src/cmake-4.5.2/Modules" "$PACK/share/cmake-4.5/Modules"
+cp -a "$WORK/src/cmake-4.5.2/Templates" "$PACK/share/cmake-4.5/Templates"
 # Help/man not needed at runtime; keep the license.
 cp -L "$WORK/src/cmake-4.5.2/LICENSE.rst" "$PACK/notices/CMake-LICENSE.rst" 2>/dev/null || true
 

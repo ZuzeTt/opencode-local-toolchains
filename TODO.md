@@ -424,3 +424,34 @@ Commands: `ffmpeg`, `ffprobe` 9.1; `tesseract` 5.5.6; ImageMagick 7.1.2-38 alias
   `cancel_rc=38`, `type_rc=38`, `program_invocation_name=/tmp/redislike`; `-static` translates to
   dynamic with warning.
 
+## 2026-12-26 follow-up: loader argv[0]/`$^X`, `ld` alias, CMake Templates, Go DNS
+
+User-reported build issues fixed in packs (`clang 23.1.8-6`, `build-tools 1.4`, `go-tools 1.3`)
+and app `0.9.15-local.6`:
+
+- **`libtool_loader.c` program identity:** loader now exports `readlink`/`readlinkat` and answers
+  `/proc/self/exe` with the invoked multicall wrapper path in `local-opencode/bin/<tool>` (or the
+  `oc-run <path>` payload), sets `argv[0]` to that path and exports `OC_PROGRAM_NAME` /
+  `OC_PROGRAM_PATH`. Fixes Perl `$^X` (OpenSSL Makefile `PERL=$(PERL)` no longer points at
+  `lib/libtool_loader.so`); tested with bionic x86_64 runtime under qemu (`fakeperl` payload,
+  both full-path and basename `argv[0]`).
+- **Clang pack `23.1.8-6`** (`clang-23.1.8-6-arm64.zip`, 65,157,201 bytes, SHA-256
+  `a6235f7e6149b35d7c7e84e35885fb8cc6405dc23240c6d701ddd9e1c6b9aab6`): manifest adds `ld` and
+  `aarch64-linux-android-ld` commands backed by LLD (GNU flavor via argv[0]); `-print-prog-name=ld`
+  now resolves through PATH to an absolute wrapper path. Wrapper contents unchanged from `-5`.
+- **Build-tools pack `1.4`** (`build-tools-1.4-arm64.zip`, 24,084,638 bytes, SHA-256
+  `0b04ba68398a32e18773ac153cbbec905ec2b6a7cfce7e668a0af9aa7e8d9714`): packages CMake 4.5.2
+  `share/cmake-4.5/Templates/` (CPack.GenericWelcome/Description/License), fixing
+  `CPack welcome resource file ... could not be found` for fmt/CPack projects.
+- **Go-tools pack `1.3`** (`go-tools-1.3-arm64.zip`, 84,334,473 bytes, SHA-256
+  `600eb5a3350bad5b62451e2bb4fc2ba6327146b86aef82be58da4e1f355c59be`): Go 1.27.5 rebuilt with
+  `patches/go/0004-android-dns-env.patch` — on Android `net.dnsReadConfig("/etc/resolv.conf")`
+  uses `OPENCODE_DNS_SERVERS` / `OPENCODE_DNS_SEARCH` from the app env instead of the missing
+  `/etc/resolv.conf`, so pure-Go (`CGO_ENABLED=0`) resolvers work; `gh`/`shfmt`/`dlv` rebuilt with
+  patched stdlib; `patches/go/0005-executable-env.patch` makes `os.Executable()` honor
+  `OC_PROGRAM_PATH`.
+- **App `0.9.15-local.6`** (versionCode 31): new `libtool_loader.so` + `ToolEnvironment` also
+  exports `OPENCODE_DNS_SEARCH` (LinkProperties domains). Verified Go DNS parser with overlaid
+  host test (`OPENCODE_DNS_SERVERS=1.1.1.1` -> example.com resolves) and loader readlink via bionic
+  qemu harness.
+

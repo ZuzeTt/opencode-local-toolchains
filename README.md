@@ -7,10 +7,10 @@ from app-private storage without `execve` (Android W^X).
 
 ## Packs
 
-- **Clang/LLVM 23.1.8 + LLD** (`clang` 23.1.8-5) — self-built C/C++ compiler + linker for
+- **Clang/LLVM 23.1.8 + LLD** (`clang` 23.1.8-6) — self-built C/C++ compiler + linker for
   Android arm64 (LLVM/Clang/LLD built with **ThinLTO**), loaded in-process; downloads as a zip,
   verifies SHA-256, installs into private app storage.
-  Provides `clang`, `clang++`, `cc`, `c++`, `gcc`, `g++`, `ld.lld`, LLVM binutils, plus
+  Provides `clang`, `clang++`, `cc`, `c++`, `gcc`, `g++`, `ld`, `ld.lld`, `aarch64-linux-android-ld`, LLVM binutils, plus
   `aarch64-linux-android33-clang(++)`, `aarch64-linux-android-clang(++)`, `ar`/`ranlib` and
   triple-prefixed aliases for build systems such as `cc-rs`.
   Since `23.1.8-3` the compiler commands go through `bin/oc-clang-wrapper.sh`:
@@ -25,6 +25,9 @@ from app-private storage without `execve` (Android W^X).
     via `INPUT(-lc)` linker scripts in the sysroot (no nonexistent DT_NEEDED);
   - `-static` / `-static-pie` / `-Wl,-Bstatic` are translated to dynamic linking with a warning
     (bionic static libc is not shipped);
+  - since `23.1.8-6` `ld` and `aarch64-linux-android-ld` resolve through LLD's GNU driver, so
+    `clang -print-prog-name=ld` returns a usable absolute path in `local-opencode/bin/ld` (curl /
+    OpenSSL configure detect the linker without `LD=.../ld.lld`);
   - unified `TMPDIR`/`HOME`/`PATH`/`LANG=C.UTF-8`/`LC_ALL=C.UTF-8`; `/tmp`, `/bin`, `/usr/bin`
     paths are mapped by `libtool_loader.so` to the app temp/bin dirs, `/system/bin`, and
     `local-opencode/bin`; `clang /tmp/x.c` works.

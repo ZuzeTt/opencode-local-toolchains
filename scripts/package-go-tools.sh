@@ -10,7 +10,7 @@ GO="$WORK/src/go"
 UT="$WORK/go-tools-build"
 PACK="$WORK/pack/go-tools"
 OUT="$ROOT/dist"
-VERSION="${GO_TOOLS_VERSION:-1.0}"
+VERSION="${GO_TOOLS_VERSION:-1.3}"
 
 rm -rf "$PACK"
 mkdir -p "$PACK/go/bin" "$PACK/go/pkg/tool/android_arm64" "$PACK/go/pkg/include" "$PACK/go/lib" "$PACK/bin" "$PACK/notices" "$OUT"
@@ -72,6 +72,8 @@ cat > "$PACK/USAGE.txt" <<'EOF'
 OpenCode Local go-tools (Android arm64)
 
 - Go 1.27.5 toolchain (GOROOT=pack/go, GOTOOLCHAIN=local); cgo uses Clang pack cc/c++.
+- Pure-Go DNS resolver reads OPENCODE_DNS_SERVERS / OPENCODE_DNS_SEARCH from the app environment
+  (Android has no /etc/resolv.conf); os.Executable() honors OC_PROGRAM_PATH from the loader.
 - gh 2.108.0, shfmt 3.15.0, delve 1.28.0.
 - Built Go binaries are Android PIEs; the in-process loader enters Go's rt0 itself, so they
   run normally (no execve of app-private files). Compiled Go programs can be run with `oc-run`.

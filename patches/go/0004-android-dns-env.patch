@@ -1,0 +1,71 @@
+--- a/src/net/dnsconfig_unix.go
++++ b/src/net/dnsconfig_unix.go
+@@ -12,6 +12,9 @@
+ 	"internal/bytealg"
+ 	"internal/stringslite"
+ 	"net/netip"
++	"os"
++	"runtime"
++	"strings"
+ 	"time"
+ )
+ 
+@@ -22,6 +25,19 @@
+ 		timeout:  5 * time.Second,
+ 		attempts: 2,
+ 	}
++	// OpenCode Local: Android has no readable /etc/resolv.conf. The app passes the
++	// active network's DNS servers and search domains through the environment.
++	if runtime.GOOS == "android" && filename == "/etc/resolv.conf" {
++		if servers := dnsServersFromAndroidEnv(); len(servers) > 0 {
++			conf.servers = servers
++			if search := dnsSearchFromAndroidEnv(); len(search) > 0 {
++				conf.search = search
++			} else {
++				conf.search = dnsDefaultSearch()
++			}
++			return conf
++		}
++	}
+ 	file, err := open(filename)
+ 	if err != nil {
+ 		conf.servers = defaultNS
+@@ -162,3 +178,38 @@
+ 	}
+ 	return s + "."
+ }
++
++func androidEnvFields(name string) []string {
++	raw := os.Getenv(name)
++	if raw == "" {
++		return nil
++	}
++	return strings.FieldsFunc(raw, func(r rune) bool {
++		return r == ',' || r == ' ' || r == '\t' || r == '\n' || r == '\r'
++	})
++}
++
++func dnsServersFromAndroidEnv() []string {
++	var servers []string
++	for _, s := range androidEnvFields("OPENCODE_DNS_SERVERS") {
++		if _, err := netip.ParseAddr(s); err != nil {
++			continue
++		}
++		servers = append(servers, JoinHostPort(s, "53"))
++		if len(servers) == 3 {
++			break
++		}
++	}
++	return servers
++}
++
++func dnsSearchFromAndroidEnv() []string {
++	var search []string
++	for _, s := range androidEnvFields("OPENCODE_DNS_SEARCH") {
++		name := ensureRooted(s)
++		if name != "." {
++			search = append(search, name)
++		}
++	}
++	return search
++}
