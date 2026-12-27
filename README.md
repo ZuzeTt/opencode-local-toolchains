@@ -14,10 +14,11 @@ The application APK does not bundle these large toolchains. It ships a small in-
 Packs are verified after download/unpack and smoke-tested; a failed install rolls back. The app's
 Compilers screen and MCP tools can update all installed packs and verify all packs at once.
 
-Packs are hosted on the
-[`packs-v1` GitHub release](https://github.com/ZuzeTt/opencode-local-toolchains/releases/tag/packs-v1)
-as `.tar.zst` archives (`manifest-v2.json`, used since app `0.9.15-local.14`) and as legacy `.zip`
-archives (`manifest.json`, used by app `.12/.13`). The new app verifies SHA-256 against
+Packs are hosted as `.tar.zst` archives on the
+[`packs-v2` GitHub release](https://github.com/ZuzeTt/opencode-local-toolchains/releases/tag/packs-v2)
+(listed in `manifest-v2.json`, used since app `0.9.15-local.14`) and as legacy `.zip` archives on
+the [`packs-v1` release](https://github.com/ZuzeTt/opencode-local-toolchains/releases/tag/packs-v1)
+(`manifest.json`, used by app `.12/.13`). The new app verifies SHA-256 against
 `manifest-v2.json` and extracts `.tar.zst` with its small native `libtarzst.so` (zstd decoder +
 streaming path-safe tar extractor) into app-private storage (`files/toolchains/packs/<id>`);
 `format: "zip"` packs remain supported for compatibility. The app resolves dependencies in
@@ -36,7 +37,8 @@ the `clang` pack where listed in `requires`.
 
 ## Available packs
 
-Versions, sizes and hashes below match the current `manifest.json` (release `packs-v1`).
+Versions, sizes and hashes below match the current `manifest-v2.json` (release `packs-v2`, `.tar.zst`).
+The legacy zip manifest `manifest.json` (release `packs-v1`) keeps the previous zip sizes.
 
 | id | Version | Download size | Contents / key commands | Requires | License |
 | --- | --- | --- | --- | --- | --- |
@@ -133,7 +135,7 @@ ThinLTO against NDK r28c. Compiler commands go through `bin/oc-clang-wrapper.sh`
 
 ### Archive format (`tar.zst`)
 
-- `manifest-v2.json` lists every pack with `"format": "tar.zst"`. Assets are deterministic GNU tar
+- `manifest-v2.json` lists every pack with `"format": "tar.zst"`. Assets in `packs-v2` are deterministic GNU tar
   archives compressed with `zstd -22 --ultra`: total download size for all 11 packs falls from
   **444.1 MB to 283.8 MB (36.1% smaller)**, and zstd extraction is much faster than Java unzip on
   the device.
@@ -358,9 +360,10 @@ script):
 
 GHC-cross pandoc/shellcheck require a GHC 9.12.2 cross-toolchain (e.g. Termux's `ghc-cross-tools`),
 cabal-install and NDK r30-beta2; that toolchain setup is kept outside the repository. To publish a
-pack, upload the resulting zip to the `packs-v1` GitHub release and update `version`, `size`,
-`sha256`, `url` and (if needed) `commands` in `manifest.json`. New pack archives follow the
-`<id>-<version>-arm64.zip` naming pattern; pack metadata and source patches belong in this repo.
+pack, upload the resulting zip to `packs-v1` and the `.tar.zst` (built by `scripts/package-tarzst.sh`)
+to `packs-v2`, and update `version`, `size`, `sha256`, `url`, `format` and (if needed) `commands` in
+both `manifest.json` and `manifest-v2.json`. New pack archives follow the `<id>-<version>-arm64`
+naming pattern; pack metadata and source patches belong in this repo.
 
 ## Licensing and sources
 

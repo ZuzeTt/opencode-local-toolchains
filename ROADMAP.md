@@ -5,8 +5,8 @@ licenses are authoritative in `manifest.json` (see `README.md` for the full tabl
 
 ## Current status
 
-All eleven packs listed in `manifest.json` are published on the `packs-v1` GitHub release (both as
-legacy `.zip` and as `.tar.zst` listed in `manifest-v2.json`) and verified on an Android arm64
+All eleven packs are published on GitHub releases: legacy `.zip` in `packs-v1` (`manifest.json`) and
+`.tar.zst` in `packs-v2` (`manifest-v2.json`) and verified on an Android arm64
 device through the app loader:
 
 - **Compiler core:** `clang` 23.1.8-6 (LLVM/Clang/LLD + bionic/glibc compat, NDK API 37 sysroot,

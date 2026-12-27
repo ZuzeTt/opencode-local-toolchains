@@ -8,7 +8,7 @@
       "version": "23.1.8-6",
       "size": 43377216,
       "sha256": "aa4a20a36db8c67b820d6050a0b174a55ad8b9a478e3522a644d169d67306bb9",
-      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/clang-23.1.8-6-arm64.tar.zst",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v2/clang-23.1.8-6-arm64.tar.zst",
       "license": "Apache-2.0 WITH LLVM-exception",
       "commands": [
         {
@@ -241,7 +241,7 @@
       "version": "1.1",
       "size": 354,
       "sha256": "97dd8ae072c0d1095bcd775afecb27ce39596de49d8f4c60cc81312a7af66937",
-      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/gcc-1.1-arm64.tar.zst",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v2/gcc-1.1-arm64.tar.zst",
       "license": "Apache-2.0 WITH LLVM-exception",
       "requires": [
         "clang"
@@ -291,7 +291,7 @@
       "version": "1.100.1-3",
       "size": 60668485,
       "sha256": "e43e02cf196acdac970acc2053a24d328fde61ef4d9dc636a4a0ce02100e062d",
-      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/rust-1.100.1-arm64.tar.zst",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v2/rust-1.100.1-arm64.tar.zst",
       "license": "MIT OR Apache-2.0",
       "requires": [
         "clang"
@@ -348,7 +348,7 @@
       "version": "1.100.1-3",
       "size": 17151526,
       "sha256": "5db1e67f9c541fc4c9d6abad54de2966ee9e27029c457b1a7bf88b65547921c2",
-      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/rust-tools-1.100.1-arm64.tar.zst",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v2/rust-tools-1.100.1-arm64.tar.zst",
       "license": "MIT OR Apache-2.0",
       "requires": [
         "rust"
@@ -451,7 +451,7 @@
       "version": "1.4",
       "size": 14938310,
       "sha256": "e3ec76686201fb5da7cb4cdaa0323dc58537246e4c7ce9cf8b42d4c71c1d6944",
-      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/build-tools-1.4-arm64.tar.zst",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v2/build-tools-1.4-arm64.tar.zst",
       "license": "Various (GPL/BSD/Apache/MIT; see pack notices)",
       "commands": [
         {
@@ -681,7 +681,7 @@
       "version": "1.3",
       "size": 47033038,
       "sha256": "b39a238c71b715cc1b584a3381f961095802d0747ae1c3c8c30cbd67ffd7d988",
-      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/go-tools-1.3-arm64.tar.zst",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v2/go-tools-1.3-arm64.tar.zst",
       "license": "BSD-3-Clause / MIT (see notices)",
       "requires": [
         "clang"
@@ -741,7 +741,7 @@
       "version": "1.2",
       "size": 9041242,
       "sha256": "831a78161bf9d705ffadef8844cdb770ac931746fd505258a3ab1d863cd219a4",
-      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/debug-tools-1.2-arm64.tar.zst",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v2/debug-tools-1.2-arm64.tar.zst",
       "license": "Apache-2.0 WITH LLVM-exception / GPL-3.0-or-later (see notices)",
       "requires": [
         "clang"
@@ -787,7 +787,7 @@
       "version": "1.1",
       "size": 21179005,
       "sha256": "759f1600a147ced115d63ea0588dc2b9b1553537ecec22615b850b18385b7f38",
-      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/media-tools-1.1-arm64.tar.zst",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v2/media-tools-1.1-arm64.tar.zst",
       "license": "LGPL/GPL/Apache-2.0/ImageMagick license (see notices)",
       "requires": [
         "clang"
@@ -909,7 +909,7 @@
       "version": "1.2",
       "size": 38939160,
       "sha256": "a39af624e8a505fc45ba6cc073625029fd2773fe512de1f7327b28ad88b20314",
-      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/doc-tools-1.2-arm64.tar.zst",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v2/doc-tools-1.2-arm64.tar.zst",
       "license": "Apache-2.0 / GPL-2.0-or-later (see notices)",
       "commands": [
         {
@@ -996,7 +996,7 @@
       "version": "1.2",
       "size": 3773988,
       "sha256": "583cf70a92d7f405ee4174a1c378c9244fc453141be716b855827fa629533387",
-      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/shell-tools-1.2-arm64.tar.zst",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v2/shell-tools-1.2-arm64.tar.zst",
       "license": "GPL-3.0-or-later",
       "commands": [
         {
@@ -1021,7 +1021,7 @@
       "version": "1.0",
       "size": 27714178,
       "sha256": "8daf0d66d97cb69dd433492053d272a351afeb44083f46ae59d57e048b0c7c65",
-      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/nodejs-1.0-arm64.tar.zst",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v2/nodejs-1.0-arm64.tar.zst",
       "license": "MIT (Node.js, npm) and bundled third-party licenses (ICU, OpenSSL, SQLite, c-ares, zlib)",
       "requires": [
         "clang"

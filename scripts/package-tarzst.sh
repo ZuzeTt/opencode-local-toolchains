@@ -39,7 +39,7 @@ for p in out['packs']:
     fname=rows[p['id']]
     path=os.path.join('dist', fname)
     p['format']='tar.zst'
-    p['url']=p['url'].rsplit('/',1)[0]+'/'+fname
+    p['url']='https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v2/'+fname
     p['size']=os.path.getsize(path)
     p['sha256']=hashlib.sha256(open(path,'rb').read()).hexdigest()
 open('manifest-v2.json','w').write(json.dumps(out, indent=2, ensure_ascii=False)+"\n")
