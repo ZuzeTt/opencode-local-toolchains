@@ -14,12 +14,15 @@ The application APK does not bundle these large toolchains. It ships a small in-
 Packs are verified after download/unpack and smoke-tested; a failed install rolls back. The app's
 Compilers screen and MCP tools can update all installed packs and verify all packs at once.
 
-Each pack is a zip archive hosted on the
-[`packs-v1` GitHub release](https://github.com/ZuzeTt/opencode-local-toolchains/releases/tag/packs-v1).
-The app downloads the archive, verifies its SHA-256 against `manifest.json`, unpacks it into
-app-private storage (`files/toolchains/packs/<id>`), resolves dependencies declared in `requires`
-automatically (for example, installing `rust` also installs `clang`), and exposes the pack's
-commands on `PATH`.
+Packs are hosted on the
+[`packs-v1` GitHub release](https://github.com/ZuzeTt/opencode-local-toolchains/releases/tag/packs-v1)
+as `.tar.zst` archives (`manifest-v2.json`, used since app `0.9.15-local.14`) and as legacy `.zip`
+archives (`manifest.json`, used by app `.12/.13`). The new app verifies SHA-256 against
+`manifest-v2.json` and extracts `.tar.zst` with its small native `libtarzst.so` (zstd decoder +
+streaming path-safe tar extractor) into app-private storage (`files/toolchains/packs/<id>`);
+`format: "zip"` packs remain supported for compatibility. The app resolves dependencies in
+`requires` automatically (for example, installing `rust` also installs `clang`) and exposes the
+pack's commands on `PATH`.
 
 Packs are loaded **in-process** by `libtool_loader.so`: executables and their shared libraries are
 mapped and jumped into directly, without executing app-private files with `execve`. This is
@@ -37,17 +40,17 @@ Versions, sizes and hashes below match the current `manifest.json` (release `pac
 
 | id | Version | Download size | Contents / key commands | Requires | License |
 | --- | --- | --- | --- | --- | --- |
-| `clang` | 23.1.8-6 | 62.1 MiB (65,157,201 B) | Clang/LLVM 23.1.8 + LLD, ThinLTO build. `clang`, `clang++`, `cc`, `c++`, `gcc`, `g++`, `ld.lld`, `ld`, `aarch64-linux-android-ld`, `llvm-ar/nm/objcopy/ranlib/readelf/strip`, `ar`, `ranlib`, triple-prefixed aliases (`aarch64-linux-android33-clang(++)`, `aarch64-linux-android-clang(++)`, …), `oc-clang-real`, `oc-run`. Includes NDK API 37 sysroot + bionic/glibc compat layer, `libLLVM.so`, `libclang-cpp.so`, `libc++_shared.so`, notices. | — | Apache-2.0 WITH LLVM-exception |
-| `gcc` | 1.1 | 426 B | GCC-compatible driver names backed by the Clang pack: `gcc`, `g++`, `gcc-ar`, `gcc-ranlib`. Small metadata pack (no compiler binaries). **Not GNU GCC** — see notes below. | `clang` | Apache-2.0 WITH LLVM-exception |
-| `rust` | 1.100.1-3 | 82.5 MiB (86,489,560 B) | Rust 1.100.1 compiler, Cargo and the `aarch64-linux-android` standard library: `rustc`, `cargo`, `oc-runner`. ThinLTO Rust built against the self-built LLVM 23. | `clang` | MIT OR Apache-2.0 |
-| `rust-tools` | 1.100.1-3 | 23.9 MiB (25,023,031 B) | Rust 1.100.1 tools: `rustfmt`, `cargo-fmt`, `cargo-clippy`, `clippy-driver`, `rustdoc`, `rust-analyzer`, `rust-analyzer-proc-macro-srv`. | `rust` | MIT OR Apache-2.0 |
-| `build-tools` | 1.4 | 23.0 MiB (24,084,638 B) | CMake 4.5.2, Ninja 1.13.2, Meson 1.13.0 (with default Android cross file), m4 1.4.21, Perl 5.44.0, Autoconf 2.73, Automake 1.20, Libtool 2.6.2: `cmake`, `ninja`, `meson`, `m4`, `perl`, `autoconf`, `autoheader`, `autom4te`, `autoreconf`, `autoscan`, `autoupdate`, `ifnames`, `automake`, `aclocal`, `libtoolize`, `libtool`. | — | Various (GPL/BSD/Apache/MIT; see pack notices) |
-| `go-tools` | 1.3 | 80.4 MiB (84,334,473 B) | Go 1.27.5 toolchain for Android arm64 (`go`, `gofmt`, full stdlib sources), plus `gh` 2.108.0, `shfmt` 3.15.0 and `dlv`/`delve` 1.28.0. | `clang` | BSD-3-Clause / MIT (see notices) |
-| `debug-tools` | 1.2 | 11.8 MiB (12,386,128 B) | LLDB 23.1.8, `lldb-server` 23.1.8 and GNU GDB 18.1 (with GDB data directory). | `clang` | Apache-2.0 WITH LLVM-exception / GPL-3.0-or-later (see notices) |
-| `media-tools` | 1.1 | 32.8 MiB (34,440,570 B) | FFmpeg/ffprobe 9.1, Tesseract 5.5.6 (with `eng`/`rus`/`osd` tessdata), ImageMagick 7.1.2-38: `ffmpeg`, `ffprobe`, `tesseract`, `magick`, `convert`, `identify`, `mogrify`, `montage`, `composite`, `compare`, `stream`. Bundles DejaVuSans.ttf. | `clang` | LGPL/GPL/Apache-2.0/ImageMagick license (see notices) |
-| `doc-tools` | 1.2 | 65.0 MiB (68,107,498 B) | qpdf 12.4.4, poppler-utils 26.12.0 (`pdfattach`, `pdfdetach`, `pdffonts`, `pdfimages`, `pdfinfo`, `pdfseparate`, `pdftohtml`, `pdftoppm`, `pdftops`, `pdftotext`, `pdfunite`), pandoc 3.15 (GHC 9.12.2 cross build with bundled runtime libs). | — | Apache-2.0 / GPL-2.0-or-later (see notices) |
-| `shell-tools` | 1.2 | 5.1 MiB (5,307,661 B) | ShellCheck 0.12.0 (GHC 9.12.2 cross build for `aarch64-linux-android33`, dynamic PIE with bundled runtime libs). | — | GPL-3.0-or-later |
-| `nodejs` | 1.0 | 37.0 MiB (38,777,688 B) | Node.js 24.24.0 LTS, npm 12.2.3, `npx`, `corepack`; bundled runtime libs (ICU 79, OpenSSL 4.1.1, SQLite 3.55.0, c-ares 1.34.9, zlib 1.4, `libc++_shared`). | `clang` | MIT (Node.js/npm) + bundled third-party licenses (see pack notices) |
+| `clang` | 23.1.8-6 | 41.4 MiB (43,377,216 B) | Clang/LLVM 23.1.8 + LLD, ThinLTO build. `clang`, `clang++`, `cc`, `c++`, `gcc`, `g++`, `ld.lld`, `ld`, `aarch64-linux-android-ld`, `llvm-ar/nm/objcopy/ranlib/readelf/strip`, `ar`, `ranlib`, triple-prefixed aliases (`aarch64-linux-android33-clang(++)`, `aarch64-linux-android-clang(++)`, …), `oc-clang-real`, `oc-run`. Includes NDK API 37 sysroot + bionic/glibc compat layer, `libLLVM.so`, `libclang-cpp.so`, `libc++_shared.so`, notices. | — | Apache-2.0 WITH LLVM-exception |
+| `gcc` | 1.1 | 354 B | GCC-compatible driver names backed by the Clang pack: `gcc`, `g++`, `gcc-ar`, `gcc-ranlib`. Small metadata pack (no compiler binaries). **Not GNU GCC** — see notes below. | `clang` | Apache-2.0 WITH LLVM-exception |
+| `rust` | 1.100.1-3 | 57.9 MiB (60,668,485 B) | Rust 1.100.1 compiler, Cargo and the `aarch64-linux-android` standard library: `rustc`, `cargo`, `oc-runner`. ThinLTO Rust built against the self-built LLVM 23. | `clang` | MIT OR Apache-2.0 |
+| `rust-tools` | 1.100.1-3 | 16.4 MiB (17,151,526 B) | Rust 1.100.1 tools: `rustfmt`, `cargo-fmt`, `cargo-clippy`, `clippy-driver`, `rustdoc`, `rust-analyzer`, `rust-analyzer-proc-macro-srv`. | `rust` | MIT OR Apache-2.0 |
+| `build-tools` | 1.4 | 14.2 MiB (14,938,310 B) | CMake 4.5.2, Ninja 1.13.2, Meson 1.13.0 (with default Android cross file), m4 1.4.21, Perl 5.44.0, Autoconf 2.73, Automake 1.20, Libtool 2.6.2: `cmake`, `ninja`, `meson`, `m4`, `perl`, `autoconf`, `autoheader`, `autom4te`, `autoreconf`, `autoscan`, `autoupdate`, `ifnames`, `automake`, `aclocal`, `libtoolize`, `libtool`. | — | Various (GPL/BSD/Apache/MIT; see pack notices) |
+| `go-tools` | 1.3 | 44.8 MiB (47,033,038 B) | Go 1.27.5 toolchain for Android arm64 (`go`, `gofmt`, full stdlib sources), plus `gh` 2.108.0, `shfmt` 3.15.0 and `dlv`/`delve` 1.28.0. | `clang` | BSD-3-Clause / MIT (see notices) |
+| `debug-tools` | 1.2 | 8.6 MiB (9,041,242 B) | LLDB 23.1.8, `lldb-server` 23.1.8 and GNU GDB 18.1 (with GDB data directory). | `clang` | Apache-2.0 WITH LLVM-exception / GPL-3.0-or-later (see notices) |
+| `media-tools` | 1.1 | 20.2 MiB (21,179,005 B) | FFmpeg/ffprobe 9.1, Tesseract 5.5.6 (with `eng`/`rus`/`osd` tessdata), ImageMagick 7.1.2-38: `ffmpeg`, `ffprobe`, `tesseract`, `magick`, `convert`, `identify`, `mogrify`, `montage`, `composite`, `compare`, `stream`. Bundles DejaVuSans.ttf. | `clang` | LGPL/GPL/Apache-2.0/ImageMagick license (see notices) |
+| `doc-tools` | 1.2 | 37.1 MiB (38,939,160 B) | qpdf 12.4.4, poppler-utils 26.12.0 (`pdfattach`, `pdfdetach`, `pdffonts`, `pdfimages`, `pdfinfo`, `pdfseparate`, `pdftohtml`, `pdftoppm`, `pdftops`, `pdftotext`, `pdfunite`), pandoc 3.15 (GHC 9.12.2 cross build with bundled runtime libs). | — | Apache-2.0 / GPL-2.0-or-later (see notices) |
+| `shell-tools` | 1.2 | 3.6 MiB (3,773,988 B) | ShellCheck 0.12.0 (GHC 9.12.2 cross build for `aarch64-linux-android33`, dynamic PIE with bundled runtime libs). | — | GPL-3.0-or-later |
+| `nodejs` | 1.0 | 26.4 MiB (27,714,178 B) | Node.js 24.24.0 LTS, npm 12.2.3, `npx`, `corepack`; bundled runtime libs (ICU 79, OpenSSL 4.1.1, SQLite 3.55.0, c-ares 1.34.9, zlib 1.4, `libc++_shared`). | `clang` | MIT (Node.js/npm) + bundled third-party licenses (see pack notices) |
 
 ## Usage notes
 
@@ -127,6 +130,19 @@ ThinLTO against NDK r28c. Compiler commands go through `bin/oc-clang-wrapper.sh`
   (`npm install -g`) write into the pack prefix; workspace installs behave normally.
 - `scripts/package-nodejs.sh` reproduces the pack from the Termux `.deb` files (cached under
   `.work/src/nodejs-debs`).
+
+### Archive format (`tar.zst`)
+
+- `manifest-v2.json` lists every pack with `"format": "tar.zst"`. Assets are deterministic GNU tar
+  archives compressed with `zstd -22 --ultra`: total download size for all 11 packs falls from
+  **444.1 MB to 283.8 MB (36.1% smaller)**, and zstd extraction is much faster than Java unzip on
+  the device.
+- `scripts/package-tarzst.sh` converts `dist/*.zip` from `manifest.json` into `dist/*.tar.zst`,
+  computes sizes/SHA-256 and writes `manifest-v2.json`; the legacy zip manifest and assets stay
+  available for `.12/.13`.
+- On the device, `libtarzst.so` (built by the app's `scripts/build-tarzst.sh` from the zstd 1.6.0
+  decoder amalgamation + `scripts/tarzst_extract.c`) handles streaming decompression and safe
+  extraction (`openat`/`O_NOFOLLOW`, no `..`/absolute paths, symlink target confinement).
 
 ### Build tools
 

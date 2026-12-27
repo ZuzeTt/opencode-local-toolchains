@@ -1,0 +1,1058 @@
+{
+  "version": 1,
+  "packs": [
+    {
+      "id": "clang",
+      "title": "Clang/LLVM 23.1.8 + LLD",
+      "description": "C/C++ compiler and linker for Android arm64 (clang/clang++/gcc/g++, LLD, binutils) with bionic/glibc compat layer, NDK r30 API 37 sysroot.",
+      "version": "23.1.8-6",
+      "size": 43377216,
+      "sha256": "aa4a20a36db8c67b820d6050a0b174a55ad8b9a478e3522a644d169d67306bb9",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/clang-23.1.8-6-arm64.tar.zst",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "commands": [
+        {
+          "name": "clang",
+          "binary": "bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "clang"
+          }
+        },
+        {
+          "name": "clang++",
+          "binary": "bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "clang++"
+          }
+        },
+        {
+          "name": "cc",
+          "binary": "bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "clang"
+          }
+        },
+        {
+          "name": "c++",
+          "binary": "bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "clang++"
+          }
+        },
+        {
+          "name": "gcc",
+          "binary": "bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "gcc"
+          }
+        },
+        {
+          "name": "g++",
+          "binary": "bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "g++"
+          }
+        },
+        {
+          "name": "ld.lld",
+          "binary": "bin/lld",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "ld",
+          "binary": "bin/lld",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "aarch64-linux-android-ld",
+          "binary": "bin/lld",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "llvm-ar",
+          "binary": "bin/llvm-ar",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "llvm-nm",
+          "binary": "bin/llvm-nm",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "llvm-objcopy",
+          "binary": "bin/llvm-objcopy",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "llvm-ranlib",
+          "binary": "bin/llvm-ranlib",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "llvm-readelf",
+          "binary": "bin/llvm-readelf",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "llvm-strip",
+          "binary": "bin/llvm-strip",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "aarch64-linux-android-clang",
+          "binary": "bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "clang"
+          }
+        },
+        {
+          "name": "aarch64-linux-android33-clang",
+          "binary": "bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "clang"
+          }
+        },
+        {
+          "name": "aarch64-linux-android-clang++",
+          "binary": "bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "clang++"
+          }
+        },
+        {
+          "name": "aarch64-linux-android33-clang++",
+          "binary": "bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "clang++"
+          }
+        },
+        {
+          "name": "ar",
+          "binary": "bin/llvm-ar",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "aarch64-linux-android-ar",
+          "binary": "bin/llvm-ar",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "ranlib",
+          "binary": "bin/llvm-ranlib",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "aarch64-linux-android-ranlib",
+          "binary": "bin/llvm-ranlib",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "oc-clang-real",
+          "binary": "bin/clang",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so",
+            "lib/libclang-cpp.so"
+          ]
+        },
+        {
+          "name": "oc-clang++-real",
+          "binary": "bin/clang",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libLLVM.so",
+            "lib/libclang-cpp.so"
+          ]
+        },
+        {
+          "name": "oc-run",
+          "binary": "bin/llvm-ar",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libc++_shared.so"
+          ]
+        }
+      ],
+      "format": "tar.zst"
+    },
+    {
+      "id": "gcc",
+      "title": "GCC-compatible C/C++ (gcc, g++)",
+      "description": "GCC-compatible driver commands (gcc, g++, gcc-ar, gcc-ranlib) backed by the Clang/LLVM pack with the Android compat wrapper; requires Clang. This is GCC driver mode, not GNU GCC.",
+      "version": "1.1",
+      "size": 354,
+      "sha256": "97dd8ae072c0d1095bcd775afecb27ce39596de49d8f4c60cc81312a7af66937",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/gcc-1.1-arm64.tar.zst",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "requires": [
+        "clang"
+      ],
+      "commands": [
+        {
+          "name": "gcc",
+          "binary": "@ROOT@/packs/clang/bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "gcc"
+          }
+        },
+        {
+          "name": "g++",
+          "binary": "@ROOT@/packs/clang/bin/oc-clang-wrapper.sh",
+          "type": "script",
+          "interpreter": "bash",
+          "env": {
+            "OC_CLANG_MODE": "g++"
+          }
+        },
+        {
+          "name": "gcc-ar",
+          "binary": "@ROOT@/packs/clang/bin/llvm-ar",
+          "type": "dynamic",
+          "preloads": [
+            "@ROOT@/packs/clang/lib/libLLVM.so"
+          ]
+        },
+        {
+          "name": "gcc-ranlib",
+          "binary": "@ROOT@/packs/clang/bin/llvm-ranlib",
+          "type": "dynamic",
+          "preloads": [
+            "@ROOT@/packs/clang/lib/libLLVM.so"
+          ]
+        }
+      ],
+      "format": "tar.zst"
+    },
+    {
+      "id": "rust",
+      "title": "Rust 1.100.1 (rustc + cargo)",
+      "description": "Rust compiler, Cargo and std for Android arm64; installs Clang automatically if needed.",
+      "version": "1.100.1-3",
+      "size": 60668485,
+      "sha256": "e43e02cf196acdac970acc2053a24d328fde61ef4d9dc636a4a0ce02100e062d",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/rust-1.100.1-arm64.tar.zst",
+      "license": "MIT OR Apache-2.0",
+      "requires": [
+        "clang"
+      ],
+      "commands": [
+        {
+          "name": "rustc",
+          "binary": "bin/rustc",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so",
+            "../clang/lib/libLLVM.so",
+            "lib/librustc_driver-07bf6a22b5260a09.so"
+          ],
+          "args": [
+            "--sysroot=@PACK@"
+          ],
+          "env": {
+            "OC_RUST_SYSROOT": "@PACK@"
+          }
+        },
+        {
+          "name": "cargo",
+          "binary": "bin/cargo",
+          "type": "dynamic",
+          "preloads": [],
+          "args": [],
+          "env": {
+            "RUSTC": "@BIN@/rustc",
+            "CARGO_TARGET_AARCH64_LINUX_ANDROID_RUNNER": "@BIN@/oc-runner",
+            "CC_aarch64_linux_android": "@BIN@/aarch64-linux-android33-clang",
+            "CXX_aarch64_linux_android": "@BIN@/aarch64-linux-android33-clang++",
+            "AR_aarch64_linux_android": "@BIN@/aarch64-linux-android-ar",
+            "CFLAGS_aarch64_linux_android": "--target=aarch64-linux-android33",
+            "CXXFLAGS_aarch64_linux_android": "--target=aarch64-linux-android33",
+            "OC_HOST_RUNNER": "@BIN@/oc-runner"
+          }
+        },
+        {
+          "name": "oc-runner",
+          "binary": "bin/cargo",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so"
+          ]
+        }
+      ],
+      "format": "tar.zst"
+    },
+    {
+      "id": "rust-tools",
+      "title": "Rust tools 1.100.1 (rustfmt, clippy, rustdoc, rust-analyzer)",
+      "description": "rustfmt, clippy, rustdoc and rust-analyzer; requires Rust.",
+      "version": "1.100.1-3",
+      "size": 17151526,
+      "sha256": "5db1e67f9c541fc4c9d6abad54de2966ee9e27029c457b1a7bf88b65547921c2",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/rust-tools-1.100.1-arm64.tar.zst",
+      "license": "MIT OR Apache-2.0",
+      "requires": [
+        "rust"
+      ],
+      "commands": [
+        {
+          "name": "rustfmt",
+          "binary": "bin/rustfmt",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so",
+            "../clang/lib/libLLVM.so",
+            "../rust/lib/librustc_driver-07bf6a22b5260a09.so"
+          ],
+          "env": {
+            "OC_RUST_SYSROOT": "@ROOT@/packs/rust"
+          }
+        },
+        {
+          "name": "cargo-fmt",
+          "binary": "bin/cargo-fmt",
+          "type": "dynamic",
+          "env": {
+            "RUSTFMT": "@BIN@/rustfmt"
+          }
+        },
+        {
+          "name": "cargo-clippy",
+          "binary": "bin/cargo-clippy",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so",
+            "../clang/lib/libLLVM.so",
+            "../rust/lib/librustc_driver-07bf6a22b5260a09.so"
+          ],
+          "env": {
+            "OC_RUST_SYSROOT": "@ROOT@/packs/rust",
+            "OC_CLIPPY_DRIVER": "@BIN@/clippy-driver"
+          }
+        },
+        {
+          "name": "clippy-driver",
+          "binary": "bin/clippy-driver",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so",
+            "../clang/lib/libLLVM.so",
+            "../rust/lib/librustc_driver-07bf6a22b5260a09.so"
+          ],
+          "env": {
+            "OC_RUST_SYSROOT": "@ROOT@/packs/rust"
+          }
+        },
+        {
+          "name": "rustdoc",
+          "binary": "bin/rustdoc",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so",
+            "../clang/lib/libLLVM.so",
+            "../rust/lib/librustc_driver-07bf6a22b5260a09.so"
+          ],
+          "env": {
+            "OC_RUST_SYSROOT": "@ROOT@/packs/rust"
+          }
+        },
+        {
+          "name": "rust-analyzer",
+          "binary": "bin/rust-analyzer",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so",
+            "../clang/lib/libLLVM.so",
+            "../rust/lib/librustc_driver-07bf6a22b5260a09.so"
+          ],
+          "env": {
+            "OC_RUST_SYSROOT": "@ROOT@/packs/rust"
+          }
+        },
+        {
+          "name": "rust-analyzer-proc-macro-srv",
+          "binary": "bin/rust-analyzer-proc-macro-srv",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so",
+            "../clang/lib/libLLVM.so",
+            "../rust/lib/librustc_driver-07bf6a22b5260a09.so"
+          ],
+          "env": {
+            "OC_RUST_SYSROOT": "@ROOT@/packs/rust"
+          }
+        }
+      ],
+      "format": "tar.zst"
+    },
+    {
+      "id": "build-tools",
+      "title": "Build tools (CMake 4.5.2, Ninja 1.13.2, Meson 1.13.0, Autotools)",
+      "description": "CMake, Ninja, Meson, m4, Perl, Autoconf, Automake and Libtool for Android arm64.",
+      "version": "1.4",
+      "size": 14938310,
+      "sha256": "e3ec76686201fb5da7cb4cdaa0323dc58537246e4c7ce9cf8b42d4c71c1d6944",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/build-tools-1.4-arm64.tar.zst",
+      "license": "Various (GPL/BSD/Apache/MIT; see pack notices)",
+      "commands": [
+        {
+          "name": "cmake",
+          "binary": "bin/cmake",
+          "type": "dynamic",
+          "env": {
+            "OC_CMAKE_ROOT": "@PACK@/share/cmake-4.5",
+            "OC_CMAKE_COMMAND": "@BIN@/cmake",
+            "PREFIX": "@PACK@"
+          }
+        },
+        {
+          "name": "ninja",
+          "binary": "bin/ninja",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libc++_shared.so"
+          ]
+        },
+        {
+          "name": "m4",
+          "binary": "bin/m4",
+          "type": "dynamic"
+        },
+        {
+          "name": "meson",
+          "binary": "bin/meson-wrapper",
+          "type": "script",
+          "interpreter": "bash"
+        },
+        {
+          "name": "perl",
+          "binary": "perl/bin/perl",
+          "type": "dynamic",
+          "preloads": [
+            "perl/lib/perl5/5.44.0/aarch64-android/CORE/libperl.so"
+          ],
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android"
+          }
+        },
+        {
+          "name": "autoconf",
+          "binary": "autotools/bin/autoconf",
+          "type": "script",
+          "interpreter": "perl",
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android",
+            "AUTOM4TE": "autom4te",
+            "AUTOCONF": "autoconf",
+            "AUTOHEADER": "autoheader",
+            "ACLOCAL": "aclocal",
+            "AUTOMAKE": "automake",
+            "LIBTOOLIZE": "libtoolize"
+          }
+        },
+        {
+          "name": "autoheader",
+          "binary": "autotools/bin/autoheader",
+          "type": "script",
+          "interpreter": "perl",
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android",
+            "AUTOM4TE": "autom4te",
+            "AUTOCONF": "autoconf",
+            "AUTOHEADER": "autoheader",
+            "ACLOCAL": "aclocal",
+            "AUTOMAKE": "automake",
+            "LIBTOOLIZE": "libtoolize"
+          }
+        },
+        {
+          "name": "autom4te",
+          "binary": "autotools/bin/autom4te",
+          "type": "script",
+          "interpreter": "perl",
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android",
+            "AUTOM4TE": "autom4te",
+            "AUTOCONF": "autoconf",
+            "AUTOHEADER": "autoheader",
+            "ACLOCAL": "aclocal",
+            "AUTOMAKE": "automake",
+            "LIBTOOLIZE": "libtoolize"
+          }
+        },
+        {
+          "name": "autoreconf",
+          "binary": "autotools/bin/autoreconf",
+          "type": "script",
+          "interpreter": "perl",
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android",
+            "AUTOM4TE": "autom4te",
+            "AUTOCONF": "autoconf",
+            "AUTOHEADER": "autoheader",
+            "ACLOCAL": "aclocal",
+            "AUTOMAKE": "automake",
+            "LIBTOOLIZE": "libtoolize"
+          }
+        },
+        {
+          "name": "autoscan",
+          "binary": "autotools/bin/autoscan",
+          "type": "script",
+          "interpreter": "perl",
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android",
+            "AUTOM4TE": "autom4te",
+            "AUTOCONF": "autoconf",
+            "AUTOHEADER": "autoheader",
+            "ACLOCAL": "aclocal",
+            "AUTOMAKE": "automake",
+            "LIBTOOLIZE": "libtoolize"
+          }
+        },
+        {
+          "name": "autoupdate",
+          "binary": "autotools/bin/autoupdate",
+          "type": "script",
+          "interpreter": "perl",
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android",
+            "AUTOM4TE": "autom4te",
+            "AUTOCONF": "autoconf",
+            "AUTOHEADER": "autoheader",
+            "ACLOCAL": "aclocal",
+            "AUTOMAKE": "automake",
+            "LIBTOOLIZE": "libtoolize"
+          }
+        },
+        {
+          "name": "ifnames",
+          "binary": "autotools/bin/ifnames",
+          "type": "script",
+          "interpreter": "perl",
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android",
+            "AUTOM4TE": "autom4te",
+            "AUTOCONF": "autoconf",
+            "AUTOHEADER": "autoheader",
+            "ACLOCAL": "aclocal",
+            "AUTOMAKE": "automake",
+            "LIBTOOLIZE": "libtoolize"
+          }
+        },
+        {
+          "name": "automake",
+          "binary": "autotools/bin/automake",
+          "type": "script",
+          "interpreter": "perl",
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android",
+            "AUTOM4TE": "autom4te",
+            "AUTOCONF": "autoconf",
+            "AUTOHEADER": "autoheader",
+            "ACLOCAL": "aclocal",
+            "AUTOMAKE": "automake",
+            "LIBTOOLIZE": "libtoolize"
+          }
+        },
+        {
+          "name": "automake-1.20",
+          "binary": "autotools/bin/automake-1.20",
+          "type": "script",
+          "interpreter": "perl",
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android",
+            "AUTOM4TE": "autom4te",
+            "AUTOCONF": "autoconf",
+            "AUTOHEADER": "autoheader",
+            "ACLOCAL": "aclocal",
+            "AUTOMAKE": "automake",
+            "LIBTOOLIZE": "libtoolize"
+          }
+        },
+        {
+          "name": "aclocal",
+          "binary": "autotools/bin/aclocal",
+          "type": "script",
+          "interpreter": "perl",
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android",
+            "AUTOM4TE": "autom4te",
+            "AUTOCONF": "autoconf",
+            "AUTOHEADER": "autoheader",
+            "ACLOCAL": "aclocal",
+            "AUTOMAKE": "automake",
+            "LIBTOOLIZE": "libtoolize"
+          }
+        },
+        {
+          "name": "aclocal-1.20",
+          "binary": "autotools/bin/aclocal-1.20",
+          "type": "script",
+          "interpreter": "perl",
+          "env": {
+            "PERL5LIB": "@PACK@/perl/lib/perl5/5.44.0:@PACK@/perl/lib/perl5/5.44.0/aarch64-android",
+            "AUTOM4TE": "autom4te",
+            "AUTOCONF": "autoconf",
+            "AUTOHEADER": "autoheader",
+            "ACLOCAL": "aclocal",
+            "AUTOMAKE": "automake",
+            "LIBTOOLIZE": "libtoolize"
+          }
+        },
+        {
+          "name": "libtoolize",
+          "binary": "autotools/bin/libtoolize",
+          "type": "script",
+          "interpreter": "bash"
+        },
+        {
+          "name": "libtool",
+          "binary": "autotools/bin/libtool",
+          "type": "script",
+          "interpreter": "bash"
+        }
+      ],
+      "format": "tar.zst"
+    },
+    {
+      "id": "go-tools",
+      "title": "Go 1.27.5 toolchain (go, gofmt, gh, shfmt, delve)",
+      "description": "Go 1.27.5 compiler/stdlib for Android arm64, plus gh 2.108.0, shfmt 3.15.0 and delve 1.28.0.",
+      "version": "1.3",
+      "size": 47033038,
+      "sha256": "b39a238c71b715cc1b584a3381f961095802d0747ae1c3c8c30cbd67ffd7d988",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/go-tools-1.3-arm64.tar.zst",
+      "license": "BSD-3-Clause / MIT (see notices)",
+      "requires": [
+        "clang"
+      ],
+      "commands": [
+        {
+          "name": "go",
+          "binary": "bin/go-wrapper",
+          "type": "script",
+          "env": {
+            "GOROOT": "@PACK@/go",
+            "GOTOOLCHAIN": "local",
+            "CC": "@BIN@/cc",
+            "CXX": "@BIN@/c++",
+            "AR": "@BIN@/llvm-ar",
+            "CGO_ENABLED": "1",
+            "PKG_CONFIG": "@BIN@/pkg-config"
+          },
+          "interpreter": "bash"
+        },
+        {
+          "name": "gofmt",
+          "binary": "go/bin/gofmt",
+          "type": "dynamic",
+          "env": {
+            "GOROOT": "@PACK@/go",
+            "GOTOOLCHAIN": "local"
+          }
+        },
+        {
+          "name": "gh",
+          "binary": "bin/gh",
+          "type": "dynamic"
+        },
+        {
+          "name": "shfmt",
+          "binary": "bin/shfmt",
+          "type": "dynamic"
+        },
+        {
+          "name": "dlv",
+          "binary": "bin/dlv",
+          "type": "dynamic"
+        },
+        {
+          "name": "delve",
+          "binary": "bin/dlv",
+          "type": "dynamic"
+        }
+      ],
+      "format": "tar.zst"
+    },
+    {
+      "id": "debug-tools",
+      "title": "Debug tools (LLDB 23.1.8, lldb-server, GDB 18.1)",
+      "description": "LLDB 23.1.8, lldb-server and GNU GDB 18.1 for Android arm64.",
+      "version": "1.2",
+      "size": 9041242,
+      "sha256": "831a78161bf9d705ffadef8844cdb770ac931746fd505258a3ab1d863cd219a4",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/debug-tools-1.2-arm64.tar.zst",
+      "license": "Apache-2.0 WITH LLVM-exception / GPL-3.0-or-later (see notices)",
+      "requires": [
+        "clang"
+      ],
+      "commands": [
+        {
+          "name": "lldb",
+          "binary": "bin/lldb",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libLLVM.so",
+            "../clang/lib/libclang-cpp.so",
+            "lib/liblldb.so"
+          ]
+        },
+        {
+          "name": "lldb-server",
+          "binary": "bin/lldb-server",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libLLVM.so",
+            "../clang/lib/libclang-cpp.so"
+          ]
+        },
+        {
+          "name": "gdb",
+          "binary": "bin/gdb",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so"
+          ],
+          "args": [
+            "--data-directory=@PACK@/share/gdb"
+          ]
+        }
+      ],
+      "format": "tar.zst"
+    },
+    {
+      "id": "media-tools",
+      "title": "Media tools (FFmpeg 9.1, Tesseract 5.5.6, ImageMagick 7.1.2-38)",
+      "description": "ffmpeg/ffprobe, tesseract OCR with eng/rus/osd data, ImageMagick magick/convert.",
+      "version": "1.1",
+      "size": 21179005,
+      "sha256": "759f1600a147ced115d63ea0588dc2b9b1553537ecec22615b850b18385b7f38",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/media-tools-1.1-arm64.tar.zst",
+      "license": "LGPL/GPL/Apache-2.0/ImageMagick license (see notices)",
+      "requires": [
+        "clang"
+      ],
+      "commands": [
+        {
+          "name": "ffmpeg",
+          "binary": "bin/ffmpeg",
+          "type": "dynamic"
+        },
+        {
+          "name": "ffprobe",
+          "binary": "bin/ffprobe",
+          "type": "dynamic"
+        },
+        {
+          "name": "tesseract",
+          "binary": "bin/tesseract",
+          "type": "dynamic",
+          "env": {
+            "TESSDATA_PREFIX": "@PACK@/share/tessdata"
+          }
+        },
+        {
+          "name": "magick",
+          "binary": "bin/magick",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so"
+          ],
+          "env": {
+            "MAGICK_CONFIGURE_PATH": "@PACK@/share/imagemagick"
+          }
+        },
+        {
+          "name": "convert",
+          "binary": "bin/magick",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so"
+          ],
+          "env": {
+            "MAGICK_CONFIGURE_PATH": "@PACK@/share/imagemagick"
+          }
+        },
+        {
+          "name": "identify",
+          "binary": "bin/magick",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so"
+          ],
+          "env": {
+            "MAGICK_CONFIGURE_PATH": "@PACK@/share/imagemagick"
+          }
+        },
+        {
+          "name": "mogrify",
+          "binary": "bin/magick",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so"
+          ],
+          "env": {
+            "MAGICK_CONFIGURE_PATH": "@PACK@/share/imagemagick"
+          }
+        },
+        {
+          "name": "montage",
+          "binary": "bin/magick",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so"
+          ],
+          "env": {
+            "MAGICK_CONFIGURE_PATH": "@PACK@/share/imagemagick"
+          }
+        },
+        {
+          "name": "composite",
+          "binary": "bin/magick",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so"
+          ],
+          "env": {
+            "MAGICK_CONFIGURE_PATH": "@PACK@/share/imagemagick"
+          }
+        },
+        {
+          "name": "compare",
+          "binary": "bin/magick",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so"
+          ],
+          "env": {
+            "MAGICK_CONFIGURE_PATH": "@PACK@/share/imagemagick"
+          }
+        },
+        {
+          "name": "stream",
+          "binary": "bin/magick",
+          "type": "dynamic",
+          "preloads": [
+            "../clang/lib/libc++_shared.so"
+          ],
+          "env": {
+            "MAGICK_CONFIGURE_PATH": "@PACK@/share/imagemagick"
+          }
+        }
+      ],
+      "format": "tar.zst"
+    },
+    {
+      "id": "doc-tools",
+      "title": "Document tools (qpdf 12.4.4, poppler-utils 26.12.0, pandoc 3.15)",
+      "description": "qpdf, poppler-utils pdf* tools, and pandoc 3.15 static aarch64.",
+      "version": "1.2",
+      "size": 38939160,
+      "sha256": "a39af624e8a505fc45ba6cc073625029fd2773fe512de1f7327b28ad88b20314",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/doc-tools-1.2-arm64.tar.zst",
+      "license": "Apache-2.0 / GPL-2.0-or-later (see notices)",
+      "commands": [
+        {
+          "name": "qpdf",
+          "binary": "bin/qpdf",
+          "type": "dynamic"
+        },
+        {
+          "name": "pdfattach",
+          "binary": "bin/pdfattach",
+          "type": "dynamic"
+        },
+        {
+          "name": "pdfdetach",
+          "binary": "bin/pdfdetach",
+          "type": "dynamic"
+        },
+        {
+          "name": "pdffonts",
+          "binary": "bin/pdffonts",
+          "type": "dynamic"
+        },
+        {
+          "name": "pdfimages",
+          "binary": "bin/pdfimages",
+          "type": "dynamic"
+        },
+        {
+          "name": "pdfinfo",
+          "binary": "bin/pdfinfo",
+          "type": "dynamic"
+        },
+        {
+          "name": "pdfseparate",
+          "binary": "bin/pdfseparate",
+          "type": "dynamic"
+        },
+        {
+          "name": "pdftohtml",
+          "binary": "bin/pdftohtml",
+          "type": "dynamic"
+        },
+        {
+          "name": "pdftoppm",
+          "binary": "bin/pdftoppm",
+          "type": "dynamic"
+        },
+        {
+          "name": "pdftops",
+          "binary": "bin/pdftops",
+          "type": "dynamic"
+        },
+        {
+          "name": "pdftotext",
+          "binary": "bin/pdftotext",
+          "type": "dynamic"
+        },
+        {
+          "name": "pdfunite",
+          "binary": "bin/pdfunite",
+          "type": "dynamic"
+        },
+        {
+          "name": "pandoc",
+          "binary": "bin/pandoc",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libandroid-posix-semaphore.so",
+            "lib/libandroid-utimes.so",
+            "lib/libiconv.so",
+            "lib/libgmp.so",
+            "lib/libffi.so",
+            "lib/liblua5.4.so.5.4",
+            "lib/libz.so.1"
+          ]
+        }
+      ],
+      "format": "tar.zst"
+    },
+    {
+      "id": "shell-tools",
+      "title": "Shell tools (ShellCheck 0.12.0 GHC-cross)",
+      "description": "ShellCheck 0.12.0 cross-compiled with GHC 9.12.2 for aarch64-linux-android33.",
+      "version": "1.2",
+      "size": 3773988,
+      "sha256": "583cf70a92d7f405ee4174a1c378c9244fc453141be716b855827fa629533387",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/shell-tools-1.2-arm64.tar.zst",
+      "license": "GPL-3.0-or-later",
+      "commands": [
+        {
+          "name": "shellcheck",
+          "binary": "bin/shellcheck",
+          "type": "dynamic",
+          "preloads": [
+            "lib/libandroid-posix-semaphore.so",
+            "lib/libandroid-utimes.so",
+            "lib/libiconv.so",
+            "lib/libgmp.so",
+            "lib/libffi.so"
+          ]
+        }
+      ],
+      "format": "tar.zst"
+    },
+    {
+      "id": "nodejs",
+      "title": "Node.js 24 + npm",
+      "description": "Node.js 24.24.0 LTS runtime with npm 12.2.3, npx and corepack for Android arm64; bundles ICU, OpenSSL 4, SQLite, c-ares and zlib runtime libraries. Requires the Clang pack for oc-run/in-process loading.",
+      "version": "1.0",
+      "size": 27714178,
+      "sha256": "8daf0d66d97cb69dd433492053d272a351afeb44083f46ae59d57e048b0c7c65",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/nodejs-1.0-arm64.tar.zst",
+      "license": "MIT (Node.js, npm) and bundled third-party licenses (ICU, OpenSSL, SQLite, c-ares, zlib)",
+      "requires": [
+        "clang"
+      ],
+      "commands": [
+        {
+          "name": "node",
+          "binary": "bin/node-wrapper",
+          "type": "script",
+          "interpreter": "bash"
+        },
+        {
+          "name": "npm",
+          "binary": "bin/npm-wrapper",
+          "type": "script",
+          "interpreter": "bash"
+        },
+        {
+          "name": "npx",
+          "binary": "bin/npx-wrapper",
+          "type": "script",
+          "interpreter": "bash"
+        },
+        {
+          "name": "corepack",
+          "binary": "bin/corepack-wrapper",
+          "type": "script",
+          "interpreter": "bash"
+        }
+      ],
+      "format": "tar.zst"
+    }
+  ]
+}

@@ -5,8 +5,9 @@ licenses are authoritative in `manifest.json` (see `README.md` for the full tabl
 
 ## Current status
 
-All eleven packs listed in `manifest.json` are published on the `packs-v1` GitHub release and
-verified on an Android arm64 device through the app loader:
+All eleven packs listed in `manifest.json` are published on the `packs-v1` GitHub release (both as
+legacy `.zip` and as `.tar.zst` listed in `manifest-v2.json`) and verified on an Android arm64
+device through the app loader:
 
 - **Compiler core:** `clang` 23.1.8-6 (LLVM/Clang/LLD + bionic/glibc compat, NDK API 37 sysroot,
   `ld` aliases) and the `gcc` 1.1 Clang-driver compatibility pack.
