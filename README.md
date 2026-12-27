@@ -8,7 +8,11 @@ The application APK does not bundle these large toolchains. It ships a small in-
 (`libtool_loader.so`) and downloads packs on demand from this repository:
 
 - **Settings → Phone tools → Compilers** in the app, or
-- the MCP tools `toolchains_list`, `toolchains_install` and `toolchains_remove`.
+- the MCP tools `toolchains_list`, `toolchains_install`, `toolchains_remove`,
+  `toolchains_update_all` and `toolchains_verify`.
+
+Packs are verified after download/unpack and smoke-tested; a failed install rolls back. The app's
+Compilers screen and MCP tools can update all installed packs and verify all packs at once.
 
 Each pack is a zip archive hosted on the
 [`packs-v1` GitHub release](https://github.com/ZuzeTt/opencode-local-toolchains/releases/tag/packs-v1).
@@ -43,6 +47,7 @@ Versions, sizes and hashes below match the current `manifest.json` (release `pac
 | `media-tools` | 1.1 | 32.8 MiB (34,440,570 B) | FFmpeg/ffprobe 9.1, Tesseract 5.5.6 (with `eng`/`rus`/`osd` tessdata), ImageMagick 7.1.2-38: `ffmpeg`, `ffprobe`, `tesseract`, `magick`, `convert`, `identify`, `mogrify`, `montage`, `composite`, `compare`, `stream`. Bundles DejaVuSans.ttf. | `clang` | LGPL/GPL/Apache-2.0/ImageMagick license (see notices) |
 | `doc-tools` | 1.2 | 65.0 MiB (68,107,498 B) | qpdf 12.4.4, poppler-utils 26.12.0 (`pdfattach`, `pdfdetach`, `pdffonts`, `pdfimages`, `pdfinfo`, `pdfseparate`, `pdftohtml`, `pdftoppm`, `pdftops`, `pdftotext`, `pdfunite`), pandoc 3.15 (GHC 9.12.2 cross build with bundled runtime libs). | — | Apache-2.0 / GPL-2.0-or-later (see notices) |
 | `shell-tools` | 1.2 | 5.1 MiB (5,307,661 B) | ShellCheck 0.12.0 (GHC 9.12.2 cross build for `aarch64-linux-android33`, dynamic PIE with bundled runtime libs). | — | GPL-3.0-or-later |
+| `nodejs` | 1.0 | 37.0 MiB (38,777,688 B) | Node.js 24.24.0 LTS, npm 12.2.3, `npx`, `corepack`; bundled runtime libs (ICU 79, OpenSSL 4.1.1, SQLite 3.55.0, c-ares 1.34.9, zlib 1.4, `libc++_shared`). | `clang` | MIT (Node.js/npm) + bundled third-party licenses (see pack notices) |
 
 ## Usage notes
 
@@ -109,6 +114,19 @@ ThinLTO against NDK r28c. Compiler commands go through `bin/oc-clang-wrapper.sh`
 - `gh`, `shfmt` and Delve are included. Delve's own attempt to exec a target in app storage may be
   denied by W^X; `dlv version`, `dlv dap`, `dlv debug` workflows that do not require direct target
   exec are safer.
+
+### Node.js
+
+- `nodejs` ships Node.js 24.24.0 LTS, npm 12.2.3, `npx` and `corepack`, built from Termux's
+  bionic packages (NDK r30) and bundled with the shared libraries Node links against
+  (`libicui18n`/`libicuuc`/`libicudata`, `libssl`/`libcrypto`, `libsqlite3`, `libcares`, `libz`,
+  `libc++_shared`). It requires the `clang` pack because commands run through its `oc-run` loader.
+- `node` sets `NODE_EXTRA_CA_CERTS` from the app's extracted `toolchains/cert.pem`, so HTTPS works
+  with the same trust store as curl/git. npm/npx wrappers invoke the pack's Node directly; native
+  addons can be built with `node-gyp` using the Clang pack as CC/CXX. Global npm installs
+  (`npm install -g`) write into the pack prefix; workspace installs behave normally.
+- `scripts/package-nodejs.sh` reproduces the pack from the Termux `.deb` files (cached under
+  `.work/src/nodejs-debs`).
 
 ### Build tools
 

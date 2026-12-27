@@ -5,7 +5,7 @@ licenses are authoritative in `manifest.json` (see `README.md` for the full tabl
 
 ## Current status
 
-All ten packs listed in `manifest.json` are published on the `packs-v1` GitHub release and
+All eleven packs listed in `manifest.json` are published on the `packs-v1` GitHub release and
 verified on an Android arm64 device through the app loader:
 
 - **Compiler core:** `clang` 23.1.8-6 (LLVM/Clang/LLD + bionic/glibc compat, NDK API 37 sysroot,
@@ -16,6 +16,8 @@ verified on an Android arm64 device through the app loader:
   Autoconf/Automake/Libtool, CMake Templates included).
 - **Go:** `go-tools` 1.3 (Go 1.27.5 with Android DNS/executable patches, gh 2.108.0, shfmt 3.15.0,
   delve 1.28.0).
+- **JavaScript:** `nodejs` 1.0 (Node.js 24.24.0 LTS, npm 12.2.3, npx, corepack with bundled ICU,
+  OpenSSL, SQLite, c-ares, zlib runtime libraries; requires clang for `oc-run`).
 - **Debugging:** `debug-tools` 1.2 (LLDB/lldb-server 23.1.8, GNU GDB 18.1).
 - **Media/document/shell:** `media-tools` 1.1 (FFmpeg 9.1, Tesseract 5.5.6 + eng/rus/osd,
   ImageMagick 7.1.2-38), `doc-tools` 1.2 (qpdf 12.4.4, poppler-utils 26.12.0, pandoc 3.15

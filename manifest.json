@@ -1003,6 +1003,45 @@
           ]
         }
       ]
+    },
+    {
+      "id": "nodejs",
+      "title": "Node.js 24 + npm",
+      "description": "Node.js 24.24.0 LTS runtime with npm 12.2.3, npx and corepack for Android arm64; bundles ICU, OpenSSL 4, SQLite, c-ares and zlib runtime libraries. Requires the Clang pack for oc-run/in-process loading.",
+      "version": "1.0",
+      "size": 38777688,
+      "sha256": "e890cf1d2a143a8c6345a34b097e751bbaa0b7f742b965cd01e645c857184ca4",
+      "url": "https://github.com/ZuzeTt/opencode-local-toolchains/releases/download/packs-v1/nodejs-1.0-arm64.zip",
+      "license": "MIT (Node.js, npm) and bundled third-party licenses (ICU, OpenSSL, SQLite, c-ares, zlib)",
+      "requires": [
+        "clang"
+      ],
+      "commands": [
+        {
+          "name": "node",
+          "binary": "bin/node-wrapper",
+          "type": "script",
+          "interpreter": "bash"
+        },
+        {
+          "name": "npm",
+          "binary": "bin/npm-wrapper",
+          "type": "script",
+          "interpreter": "bash"
+        },
+        {
+          "name": "npx",
+          "binary": "bin/npx-wrapper",
+          "type": "script",
+          "interpreter": "bash"
+        },
+        {
+          "name": "corepack",
+          "binary": "bin/corepack-wrapper",
+          "type": "script",
+          "interpreter": "bash"
+        }
+      ]
     }
   ]
 }
